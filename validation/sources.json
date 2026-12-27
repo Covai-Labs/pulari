@@ -69,23 +69,23 @@
     "id": "ia-rp-1992-93",
     "title": "Rashtriya Panchang Saka Era 1914 (1992-1993 AD, English)",
     "publisher": "Internet Archive / IMD",
-    "url": "https://archive.org/details/ijpk-rashtriya-panchang-saka-era-1914-1992-1993-ad-engl",
+    "url": "https://archive.org/details/ijpk-rashtriya-panchang-saka-era-1914-1992-1993-ad-engl/page/n11/mode/2up",
     "era": "1992-1993",
     "sourceType": "archive_scan",
-    "status": "pending_extraction",
-    "confidence": "medium",
-    "notes": "Historical scan queued for extraction and manual verification."
+    "status": "ingested",
+    "confidence": "high",
+    "notes": "Visually verified from scan page xi (Regional Calendars—contd., Tamil Nadu Solar column). All 12/12 month starts match."
   },
   {
     "id": "ia-rp-1959",
     "title": "Rashtriya Panchang 1959 (Director General of Observatories)",
     "publisher": "Internet Archive / IMD",
     "url": "https://archive.org/details/jXQw_rashtriya-panchang-1959-the-director-general-of-observatories",
-    "era": "1959",
+    "era": "1959-1960",
     "sourceType": "archive_scan",
-    "status": "pending_extraction",
+    "status": "ingested",
     "confidence": "medium",
-    "notes": "Early post-1957 historical scan queued for extraction and manual verification."
+    "notes": "No Regional Calendars summary table; all 12 Saura *adi solar ingress timestamps extracted via local English Tesseract OCR from the daily pages. Pre-modern ayanamsa shifts ingresses 57–73 min earlier than modern Lahiri, flipping Aadi 1959 (16 Jul vs 17 Jul)."
   },
   {
     "id": "wayback-imd-2021",
