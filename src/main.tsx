@@ -1,0 +1,638 @@
+import { useState, useMemo, useEffect, useRef, type ReactNode } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  MapPin,
+  Info,
+  Sunrise,
+  Sunset,
+  Sun,
+  MoonStar,
+  ArrowUpFromLine as Moonrise,
+  ArrowDownToLine as Moonset,
+  CalendarDays,
+  X,
+  Search,
+  Orbit,
+  Eclipse,
+  Globe2,
+} from "lucide-react";
+import {
+  type City,
+  chennai,
+  clock,
+  dateAt,
+  months,
+  indexOfMonth,
+  shift,
+  daysIn,
+  last,
+  tamilDay,
+} from "./calendar";
+import { events, sky, type EventType, type SkyEvent } from "./sky";
+import { Moon } from "./Moon";
+import "@fontsource-variable/noto-sans-tamil";
+import "@fontsource-variable/noto-serif-tamil";
+import "./style.css";
+
+const tamil =
+  "சித்திரை வைகாசி ஆனி ஆடி ஆவணி புரட்டாசி ஐப்பசி கார்த்திகை மார்கழி தை மாசி பங்குனி".split(
+    " ",
+  );
+const english =
+  "Chithirai Vaikasi Aani Aadi Aavani Purattasi Aippasi Karthigai Margazhi Thai Maasi Panguni".split(
+    " ",
+  );
+const localNames: Record<string, string> = {
+  Chennai: "சென்னை",
+  Coimbatore: "கோயம்புத்தூர்",
+  Madurai: "மதுரை",
+  London: "லண்டன்",
+  Singapore: "சிங்கப்பூர்",
+  Bengaluru: "பெங்களூரு",
+  Jaffna: "யாழ்ப்பாணம்",
+  Colombo: "கொழும்பு",
+};
+const quarters: Partial<Record<EventType, number>> = {
+  new: 0,
+  first: 90,
+  full: 180,
+  third: 270,
+};
+const repo = "https://github.com/deadrat-in/tamil-calendar";
+function saved<T>(key: string, fallback: T): T {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? "null") ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+function save(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* Preferences are optional. */
+  }
+}
+function Modal({
+  title,
+  close,
+  children,
+}: {
+  title: string;
+  close: () => void;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    ref.current?.showModal();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      aria-label={title}
+      onCancel={close}
+      onClick={(e) => {
+        if (e.target === ref.current) close();
+      }}
+    >
+      <section>
+        <div className="row">
+          <h2>{title}</h2>
+          <button aria-label="Close" onClick={close}>
+            <X />
+          </button>
+        </div>
+        {children}
+      </section>
+    </dialog>
+  );
+}
+function App() {
+  const [ta, language] = useState(() => saved("ta", true));
+  const t = (a: string, b: string) => (ta ? a : b);
+  const names = ta ? tamil : english;
+  const [city, setCity] = useState(() => saved("city", chennai));
+  const zone = city[4];
+  const [now, tick] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => tick(new Date()), 30000);
+    return () => clearInterval(id);
+  }, []);
+  const today = dateAt(now, zone);
+  const [picked, pick] = useState<string | null>(null);
+  const date = picked ?? today;
+  const m = indexOfMonth(date),
+    first = months[m][0],
+    after = months[m + 1][0],
+    end = shift(after, -1);
+  const [panel, open] = useState<"city" | "info" | "jump" | "year" | null>(
+    null,
+  );
+  const close = () => open(null);
+  const [query, search] = useState("");
+  const [cities, load] = useState<City[]>([]);
+  const [failed, fail] = useState(false);
+  const [offline, ready] = useState(false);
+  useEffect(() => {
+    if ("serviceWorker" in navigator && import.meta.env.PROD) {
+      navigator.serviceWorker
+        .register("./sw.js")
+        .then(() => navigator.serviceWorker.ready)
+        .then(() => ready(true))
+        .catch(() => {});
+    }
+  }, []);
+  useEffect(() => {
+    if (panel === "city" && !cities.length)
+      fetch("./cities.json")
+        .then((r) => r.json())
+        .then(load)
+        .catch(() => fail(true));
+  }, [panel]);
+  useEffect(() => {
+    document.documentElement.lang = t("ta", "en");
+    save("ta", ta);
+  }, [ta]);
+  const display = (c: City) =>
+    (ta && c[1] === "IN") || (ta && c[1] === "GB")
+      ? (localNames[c[0]] ?? c[0])
+      : c[0];
+  const locale = t("ta-IN", "en-GB");
+  const fmt = (iso: string, opts: Intl.DateTimeFormatOptions) =>
+    new Date(iso).toLocaleDateString(locale, { ...opts, timeZone: "UTC" });
+  const short = (iso: string) => fmt(iso, { day: "numeric", month: "short" });
+  const range =
+    short(first) +
+    (first.slice(0, 4) === end.slice(0, 4) ? "" : " " + first.slice(0, 4)) +
+    " – " +
+    short(end) +
+    " " +
+    end.slice(0, 4);
+  const prev = t("முந்தைய மாதம்", "Previous month"),
+    next = t("அடுத்த மாதம்", "Next month");
+  const go = (n: number) => {
+    pick(shift(months[n][0], Math.min(daysIn(n), tamilDay(date)) - 1));
+    close();
+  };
+  const [jumpYear, setYear] = useState(2026);
+  const day = useMemo(() => sky(date, city), [date, city]);
+  const list = useMemo(() => events(first, after, city), [first, after, city]);
+  const year = date.slice(0, 4);
+  const annual = useMemo(
+    () =>
+      panel === "year"
+        ? events(year + "-01-01", +year + 1 + "-01-01", city).filter(
+            (e) => quarters[e.type] === undefined,
+          )
+        : [],
+    [panel, year, city],
+  );
+  const labels: Record<EventType, string> = {
+    new: t("புதுநிலா", "New moon"),
+    first: t("முதல் கால் நிலா", "First quarter"),
+    full: t("முழுநிலா", "Full moon"),
+    third: t("கடைசி கால் நிலா", "Last quarter"),
+    solar: t("சூரிய கிரகணம்", "Solar eclipse"),
+    lunar: t("சந்திர கிரகணம்", "Lunar eclipse"),
+    equinox: t("சம இரவு நாள்", "Equinox"),
+    solstice: t("கதிர்த்திருப்பம்", "Solstice"),
+  };
+  const phaseNames = [
+    labels.new,
+    t("வளர்பிறை", "Waxing crescent"),
+    labels.first,
+    t("வளர்நிலா", "Waxing gibbous"),
+    labels.full,
+    t("தேய்நிலா", "Waning gibbous"),
+    labels.third,
+    t("தேய்பிறை", "Waning crescent"),
+  ];
+  const phase = list.find(
+    (e) => e.date === date && quarters[e.type] !== undefined,
+  );
+  const time = (d: Date | null) => clock(d, zone);
+  const startOffset = new Date(first).getUTCDay(),
+    count = daysIn(m);
+  const todayLabel = t("இன்று", "Today");
+  const hit = query.trim().toLowerCase();
+  const results = useMemo(() => {
+    const q =
+      hit === "madras" ? "chennai" : hit === "kovai" ? "coimbatore" : hit;
+    const base = [
+      chennai,
+      ...cities.filter((c) => !(c[0] === "Chennai" && c[1] === "IN")),
+    ];
+    const key = (c: City) => c[0].toLowerCase();
+    if (!q)
+      return base
+        .filter((c) =>
+          [
+            "Chennai",
+            "Coimbatore",
+            "Madurai",
+            "Singapore",
+            "London",
+            "Toronto",
+            "Sydney",
+            "New York City",
+            "Jaffna",
+          ].includes(c[0]),
+        )
+        .slice(0, 12);
+    return base
+      .filter((c) => key(c).includes(q) || localNames[c[0]]?.includes(q))
+      .sort(
+        (a, b) =>
+          Number(key(b) === q) - Number(key(a) === q) ||
+          Number(key(b).startsWith(q)) - Number(key(a).startsWith(q)),
+      )
+      .slice(0, 40);
+  }, [cities, hit]);
+  function eventCard(e: SkyEvent) {
+    const angle = quarters[e.type];
+    return (
+      <button
+        key={e.type + e.date}
+        className={"event" + (date === e.date ? " active" : "")}
+        onClick={() => {
+          pick(e.date);
+          close();
+        }}
+        disabled={e.date < months[0][0] || e.date >= months[last + 1][0]}
+      >
+        {angle !== undefined ? (
+          <Moon angle={angle} size={30} />
+        ) : e.local !== undefined ? (
+          <Eclipse />
+        ) : (
+          <Sun />
+        )}
+        <span>
+          <b>{labels[e.type]}</b>
+          <small>
+            {short(e.date)} · {time(e.time)}
+          </small>
+          {e.local !== undefined && (
+            <small>
+              {e.local
+                ? t("உள்ளூர் உச்சம்", "Peak above horizon")
+                : t("உலக உச்சம்", "Global peak")}
+            </small>
+          )}
+        </span>
+      </button>
+    );
+  }
+  return (
+    <>
+      <header>
+        <div className="wrap row">
+          <div className="brand">
+            <img src="./sun.svg" alt="" width="41" />
+            {t("தமிழ் நாட்காட்டி", "Tamil Calendar")}
+          </div>
+          <nav>
+            <button
+              onClick={() => {
+                search("");
+                open("city");
+              }}
+            >
+              <MapPin />
+              {display(city)}
+              <ChevronDown size={15} />
+            </button>
+            <button className="lang" onClick={() => language(!ta)}>
+              <Globe2 />
+              {t("English", "தமிழ்")}
+            </button>
+            <button
+              aria-label={t("தகவல்", "About")}
+              onClick={() => open("info")}
+            >
+              <Info />
+            </button>
+          </nav>
+        </div>
+      </header>
+      <main className="wrap">
+        <div className="columns">
+          <section className="calendar card">
+            <div className="row toolbar">
+              <div>
+                <button
+                  className="title"
+                  onClick={() => {
+                    setYear(1900 + Math.floor(m / 12));
+                    open("jump");
+                  }}
+                >
+                  <h1>{names[m % 12]}</h1>
+                  <ChevronDown />
+                </button>
+                <div className="range">{range}</div>
+              </div>
+              <div className="actions">
+                <button onClick={() => pick(null)}>{todayLabel}</button>
+                <button
+                  disabled={m === 0}
+                  aria-label={prev}
+                  onClick={() => go(m - 1)}
+                >
+                  <ChevronLeft />
+                </button>
+                <button
+                  disabled={m === last}
+                  aria-label={next}
+                  onClick={() => go(m + 1)}
+                >
+                  <ChevronRight />
+                </button>
+              </div>
+            </div>
+            <div className="week">
+              {t("ஞாயி திங் செவ் புத வியா வெள் சனி", "Sun Mon Tue Wed Thu Fri Sat")
+                .split(" ")
+                .map((w) => (
+                  <span key={w}>{w}</span>
+                ))}
+            </div>
+            <div
+              className="grid"
+              style={{
+                gridTemplateRows:
+                  "repeat(" + Math.ceil((startOffset + count) / 7) + ",1fr)",
+              }}
+            >
+              {Array.from(
+                { length: Math.ceil((startOffset + count) / 7) * 7 },
+                (_, i) => {
+                  const n = i - startOffset + 1,
+                    iso = shift(first, n - 1),
+                    outside = n < 1 || n > count;
+                  if (outside) return <div key={i} className="empty" />;
+                  const markers = list.filter((e) => e.date === iso);
+                  return (
+                    <button
+                      key={iso}
+                      aria-label={names[m % 12] + " " + n + ", " + iso}
+                      aria-pressed={date === iso}
+                      aria-current={today === iso ? "date" : undefined}
+                      className="cell"
+                      onClick={() => pick(iso)}
+                    >
+                      <b>{n}</b>
+                      <small>
+                        {iso.endsWith("01")
+                          ? short(iso)
+                          : Number(iso.slice(-2))}
+                      </small>
+                      <span className="markers">
+                        {markers.map((e) =>
+                          quarters[e.type] !== undefined ? (
+                            <Moon
+                              key={e.type}
+                              size={16}
+                              angle={quarters[e.type]!}
+                            />
+                          ) : (
+                            <Orbit key={e.type} size={15} />
+                          ),
+                        )}
+                      </span>
+                    </button>
+                  );
+                },
+              )}
+            </div>
+            <div className="legend">
+              <b>1</b>
+              {t("தமிழ் தேதி", "Tamil date")}
+              <span>{Number(first.slice(-2))}</span>
+              {t("ஆங்கில தேதி", "Gregorian date")}
+              <button onClick={() => open("info")}>
+                <Info />
+                {t("கணக்கீடு", "Method")}
+              </button>
+            </div>
+          </section>
+          <aside className="card" aria-live="polite">
+            <div className="art">
+              <span>{fmt(date, { weekday: "long" })}</span>
+              <h2>
+                {names[m % 12]} {tamilDay(date)}
+              </h2>
+              <span>
+                {fmt(date, { day: "numeric", month: "long", year: "numeric" })}
+              </span>
+            </div>
+            <div className="details">
+              <div className="row place">
+                <b>
+                  <MapPin />
+                  {display(city)}
+                </b>
+                <small>{zone.replaceAll("_", " ")}</small>
+              </div>
+              {day ? (
+                <>
+                  <div className="stats">
+                    <div>
+                      <span>
+                        <Sunrise />
+                        {t("சூரிய உதயம்", "Sunrise")}
+                      </span>
+                      <strong>{time(day.rise)}</strong>
+                    </div>
+                    <div>
+                      <span>
+                        <Sunset />
+                        {t("சூரிய மறைவு", "Sunset")}
+                      </span>
+                      <strong>{time(day.set)}</strong>
+                    </div>
+                  </div>
+                  <div className="strip">
+                    <Sun />
+                    {t("பகல் நேரம்", "Daylight")}{" "}
+                    <b>
+                      {Math.floor(day.minutes / 60)} {t("மணி", "h")}{" "}
+                      {day.minutes % 60} {t("நிமி", "min")}
+                    </b>
+                  </div>
+                  <div className="lunar">
+                    <Moon angle={day.phase} size={41} />
+                    <div>
+                      <b>
+                        {phase
+                          ? labels[phase.type]
+                          : phaseNames[Math.round(day.phase / 45) % 8]}
+                      </b>
+                      <small>
+                        {day.illumination}% {t("ஒளிர்வு", "illuminated")}
+                      </small>
+                    </div>
+                  </div>
+                  <div className="stats night">
+                    <div>
+                      <span>
+                        <Moonrise />
+                        {t("நிலவு உதயம்", "Moonrise")}
+                      </span>
+                      <strong>{time(day.moonrise)}</strong>
+                    </div>
+                    <div>
+                      <span>
+                        <Moonset />
+                        {t("நிலவு மறைவு", "Moonset")}
+                      </span>
+                      <strong>{time(day.moonset)}</strong>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <p>
+                  {t("இந்த இடத்தில் இத்தேதி இல்லை", "This date was skipped here.")}
+                </p>
+              )}
+            </div>
+          </aside>
+        </div>
+        <section className="horizon">
+          <div className="row">
+            <h2>
+              <MoonStar />
+              {t("இந்த மாத வானியல் நிகழ்வுகள்", "Sky events this month")}
+            </h2>
+            <button onClick={() => open("year")}>
+              {year} <ChevronRight />
+            </button>
+          </div>
+          <div className="events">{list.map(eventCard)}</div>
+        </section>
+        <footer className="row">
+          <span>
+            {offline && t("இணையமின்றி இயங்கும் · ", "Offline ready · ")}
+            <a href={repo}>AGPL-3.0</a>
+          </span>
+          <a href="https://www.geonames.org/">GeoNames · CC BY</a>
+        </footer>
+      </main>
+      {panel === "city" && (
+        <Modal title={t("நகரத்தைத் தேர்வு செய்க", "Select a city")} close={close}>
+          <div className="search">
+            <Search />
+            <input
+              autoFocus
+              placeholder={t("நகரத்தின் பெயர்", "Find a city")}
+              value={query}
+              onChange={(e) => search(e.target.value)}
+            />
+          </div>
+          <div className="options">
+            {results.map((c, i) => (
+              <button
+                key={i}
+                onClick={() => {
+                  setCity(c);
+                  save("city", c);
+                  close();
+                }}
+              >
+                {display(c)} · {c[1]}
+                <small>
+                  {c[2].toFixed(2)}, {c[3].toFixed(2)}
+                </small>
+              </button>
+            ))}
+            {failed
+              ? t("நகரப் பட்டியல் கிடைக்கவில்லை", "City index unavailable")
+              : !cities.length
+                ? "…"
+                : !results.length
+                  ? t("ஆங்கிலத்தில் தேடவும்", "No matches. Try a nearby city.")
+                  : null}
+          </div>
+        </Modal>
+      )}
+      {panel === "jump" && (
+        <Modal title={t("மாதத்தைத் தேர்வு செய்க", "Select a month")} close={close}>
+          <label>
+            <CalendarDays />
+            {t("சித்திரை தொடங்கும் ஆண்டு", "Year starting in Chithirai")}
+            <select value={jumpYear} onChange={(e) => setYear(+e.target.value)}>
+              {Array.from({ length: 201 }, (_, i) => (
+                <option key={i}>{1900 + i}</option>
+              ))}
+            </select>
+          </label>
+          <div className="jump">
+            {names.map((name, i) => {
+              const k = (jumpYear - 1900) * 12 + i;
+              return (
+                <button key={i} onClick={() => go(k)}>
+                  {name}
+                  <small>
+                    {fmt(months[k][0], { month: "short", year: "numeric" })}
+                  </small>
+                </button>
+              );
+            })}
+          </div>
+        </Modal>
+      )}
+      {panel === "year" && (
+        <Modal
+          close={close}
+          title={year + " · " + t("வானியல் நிகழ்வுகள்", "Sky events")}
+        >
+          <p>
+            {t(
+              "கிரகண உச்சம் அடிவானத்திற்கு மேல் இருந்தால் உள்ளூர் நேரம் காட்டப்படும். இல்லையெனில் உலக உச்சம் காட்டப்படும்.",
+              "Eclipses show the peak above the horizon when available. Global peaks do not imply local visibility. All times use the selected city.",
+            )}
+          </p>
+          <div className="annual">{annual.map(eventCard)}</div>
+        </Modal>
+      )}
+      {panel === "info" && (
+        <Modal close={close} title={t("கணக்கீடு", "How dates work")}>
+          <p>
+            {t(
+              "தமிழ் மாதம் சென்னையின் சூரிய மறைவை அடிப்படையாகக் கொண்டது. சூரியன் அடுத்த 30° எல்லையை மறைவிற்கு முன் கடந்தால் அன்றே மாதம் தொடங்கும். இல்லையெனில் மறுநாள் தொடங்கும்.",
+              "Tamil dates use Chennai as a fixed reference. Each 30° Lahiri sidereal solar crossing starts a month that day if before sunset, otherwise the following day.",
+            )}
+          </p>
+          <b>
+            {names[m % 12]} 1 · {first}
+          </b>
+          <p>
+            {months[m][1].slice(0, 10)} · IST
+            <br />
+            {t("சூரியப் பெயர்ச்சி", "Solar crossing")} {months[m][1].slice(11, 19)}
+            <br />
+            {t("சூரிய மறைவு", "Sunset")} {months[m][2].slice(11, 19)}
+          </p>
+          <p>
+            {t(
+              "நகரத்திற்கு ஏற்ப வானியல் நேரங்கள் மாறும். நிலவின் ஒளிர்வு உள்ளூர் நாளின் நடுப்பகுதிக்குரியது. நிகழ்வு இல்லாதபோது — காட்டப்படும்.",
+              "City selection changes sky times. Moon illumination is for the midpoint of the local day. A dash means no rise or set on that date.",
+            )}
+          </p>
+          <p>
+            {t(
+              "1900–2100 கணிக்கப்பட்ட தேதிகள். அரசு நாட்காட்டியிலிருந்து வேறுபடலாம்.",
+              "Calculated for 1900–2100. Published calendars may differ.",
+            )}
+          </p>
+          <a href={repo}>GitHub · AGPL-3.0</a> ·{" "}
+          <a href="./licenses.txt">Licenses</a>
+        </Modal>
+      )}
+    </>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);
