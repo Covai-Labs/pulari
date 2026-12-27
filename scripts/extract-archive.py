@@ -9,7 +9,7 @@ Examples:
         --item ijpk-rashtriya-panchang-saka-era-1914-1992-1993-ad-engl \\
         --source-id ia-rp-1992-93 \\
         --tamil-year 1992 \\
-        --out validation/candidates/1992-93.json
+        --out 1992-93.json
 
     python3 scripts/extract-archive.py \\
         --file /path/to/ocr.txt \\
@@ -22,10 +22,13 @@ import argparse
 import datetime as dt
 import json
 import re
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
 USER_AGENT = "tamil-calendar-validation/0.1 (+https://github.com/deadrat-in/tamil-calendar)"
+SAFE_ID = re.compile(r"^[A-Za-z0-9._-]+$")
+CANDIDATES_DIR = (Path(__file__).resolve().parents[1] / "validation" / "candidates").resolve()
 
 # Common English/transliterated spellings seen in IMD Rashtriya Panchang OCR.
 TAMIL_MONTH_PATTERNS: list[tuple[int, str, re.Pattern[str]]] = [
@@ -77,7 +80,9 @@ SECTION_HINT = re.compile(r"tamil\s*nadu|madras|regional\s+calendar|solar\s+cale
 
 def fetch_archive_ocr(identifier: str) -> tuple[str, str]:
     """Fetch the best available ``_djvu.txt`` OCR file for an Archive.org item."""
-    meta_url = f"https://archive.org/metadata/{identifier}"
+    if not SAFE_ID.match(identifier):
+        raise ValueError(f"Invalid Archive.org identifier: {identifier!r}")
+    meta_url = f"https://archive.org/metadata/{urllib.parse.quote(identifier, safe='')}"
     req = urllib.request.Request(meta_url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=30) as resp:
         metadata = json.loads(resp.read().decode("utf-8"))
@@ -96,7 +101,10 @@ def fetch_archive_ocr(identifier: str) -> tuple[str, str]:
         )
 
     filename = txt_files[0]
-    download_url = f"https://archive.org/download/{identifier}/{filename}"
+    download_url = (
+        f"https://archive.org/download/{urllib.parse.quote(identifier, safe='')}/"
+        f"{urllib.parse.quote(filename)}"
+    )
     req = urllib.request.Request(download_url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=60) as resp:
         return resp.read().decode("utf-8", errors="replace"), filename
@@ -169,8 +177,15 @@ def main() -> None:
     group.add_argument("--file", type=Path, help="Local OCR text file path")
     parser.add_argument("--source-id", required=True, help="Source ID from validation/sources.json")
     parser.add_argument("--tamil-year", type=int, required=True, help="Gregorian year of Chithirai")
-    parser.add_argument("--out", type=Path, help="Output JSON path (defaults to stdout)")
+    parser.add_argument(
+        "--out",
+        type=str,
+        help="Output filename written under validation/candidates/ (defaults to stdout)",
+    )
     args = parser.parse_args()
+
+    if not SAFE_ID.match(args.source_id):
+        raise ValueError(f"Invalid --source-id: {args.source_id!r}")
 
     if args.item:
         text, origin = fetch_archive_ocr(args.item)
@@ -182,10 +197,17 @@ def main() -> None:
     payload = json.dumps(candidates, indent=2) + "\n"
 
     if args.out:
-        args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(payload, encoding="utf-8")
+        if not SAFE_ID.match(args.out):
+            raise ValueError(
+                f"Invalid --out filename (expected simple filename under validation/candidates/): {args.out!r}"
+            )
+        out_path = (CANDIDATES_DIR / args.out).resolve()
+        if out_path.parent != CANDIDATES_DIR:
+            raise ValueError(f"Refusing to write outside {CANDIDATES_DIR}: {out_path}")
+        CANDIDATES_DIR.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(payload, encoding="utf-8")
         print(
-            f"Extracted {len(candidates)}/12 candidate month starts from {origin} -> {args.out} "
+            f"Extracted {len(candidates)}/12 candidate month starts from {origin} -> {out_path} "
             "(all marked confidence=low, ocr_pending_review)."
         )
     else:

@@ -34,6 +34,6 @@ Queued in [sources.json](sources.json) with `status: "pending_extraction"`:
 
 - [ ] `imd-rp-tamil-2023-27` — cross-check Tamil-language IMD editions against the English tables.
 - [ ] `ia-rp-collection` (2018–2020) — run `scripts/extract-archive.py` and visually verify scanned pages.
-- [ ] `ia-rp-1992-93` — run `scripts/extract-archive.py --item ijpk-rashtriya-panchang-saka-era-1914-1992-1993-ad-engl --source-id ia-rp-1992-93 --tamil-year 1992`.
-- [ ] `ia-rp-1959` — run `scripts/extract-archive.py --item jXQw_rashtriya-panchang-1959-the-director-general-of-observatories --source-id ia-rp-1959 --tamil-year 1959`.
+- [ ] `ia-rp-1992-93` — live check showed Archive.org's `_djvu.txt` only contains a repeating digitization watermark (`AAIS(USA)`), not page text. Needs PDF image OCR (e.g. `tesseract`) or visual reading.
+- [ ] `ia-rp-1959` — live check showed Archive.org's `_djvu.txt` ran Devanagari OCR on an English scan, producing garbled text. Needs English `tesseract` on the PDF pages or visual reading.
 - [ ] `wayback-imd-2021` — locate and extract 2020–21 and 2021–22 IMD PDFs from the archived portal snapshot.
