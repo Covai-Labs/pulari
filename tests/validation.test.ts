@@ -7,14 +7,25 @@ import {
   type SourceRecord,
 } from "../scripts/validate-history";
 
-test("historical validation pipeline matches committed references and records Aavani conflict", () => {
+test("historical validation pipeline matches committed references and records discrepancies", () => {
   const report = runValidation();
-  assert.equal(report.summary.totalReferences, 74);
-  assert.equal(report.summary.matched, 73);
-  assert.equal(report.summary.discrepancies, 1);
+  assert.equal(report.summary.totalReferences, 86);
+  assert.equal(report.summary.matched, 84);
+  assert.equal(report.summary.discrepancies, 2);
 
-  const [d] = report.discrepancies;
-  assert.equal(d.id, "gazette-2026-08-19");
+  const byId = new Map(report.discrepancies.map((d) => [d.id, d]));
+
+  const aadi1959 = byId.get("ia-1959-03")!;
+  assert.equal(aadi1959.sourceId, "ia-rp-1959");
+  assert.equal(aadi1959.tamilYear, 1959);
+  assert.equal(aadi1959.monthName, "Aadi");
+  assert.equal(aadi1959.expected, "1959-07-16");
+  assert.equal(aadi1959.calculated, "1959-07-17");
+  assert.equal(aadi1959.deltaDays, -1);
+  assert.equal(aadi1959.confidence, "medium");
+  assert.equal(aadi1959.classification, "unresolved");
+
+  const d = byId.get("gazette-2026-08-19")!;
   assert.equal(d.sourceId, "tn-gazette-2026-08-19");
   assert.equal(d.tamilYear, 2026);
   assert.equal(d.monthName, "Aavani");

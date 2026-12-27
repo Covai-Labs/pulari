@@ -35,5 +35,5 @@ Queued in [sources.json](sources.json) with `status: "pending_extraction"`:
 - [ ] `imd-rp-tamil-2023-27` — cross-check Tamil-language IMD editions against the English tables.
 - [ ] `ia-rp-collection` (2018–2020) — run `scripts/extract-archive.py` and visually verify scanned pages.
 - [x] `ia-rp-1992-93` — visually verified from scan page xi (`page/n11/mode/2up`). All **12/12** Tamil Nadu solar month starts match and are now in [references.json](references.json).
-- [ ] `ia-rp-1959` — live check showed Archive.org's `_djvu.txt` ran Devanagari OCR on an English scan, producing garbled text. Needs English `tesseract` on the PDF pages or visual reading.
+- [x] `ia-rp-1959` — extracted all 12 `Saura *adi` solar ingress timestamps via local English Tesseract OCR from the 5.3 MB PDF (no Regional Calendars summary table exists in the 1959 edition). **11/12** match; **Aadi 1959** flips (`1959-07-16` vs `1959-07-17`) due to the ~57–73 min shift between the 1959 ayanamsa (`23°17'19"`) and modern Lahiri. Recorded as `ia-1959-03` (`confidence: "medium"`).
 - [ ] `wayback-imd-2021` — locate and extract 2020–21 and 2021–22 IMD PDFs from the archived portal snapshot.

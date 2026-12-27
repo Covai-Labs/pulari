@@ -81,11 +81,11 @@
     "title": "Rashtriya Panchang 1959 (Director General of Observatories)",
     "publisher": "Internet Archive / IMD",
     "url": "https://archive.org/details/jXQw_rashtriya-panchang-1959-the-director-general-of-observatories",
-    "era": "1959",
+    "era": "1959-1960",
     "sourceType": "archive_scan",
-    "status": "pending_extraction",
+    "status": "ingested",
     "confidence": "medium",
-    "notes": "Early post-1957 historical scan queued for extraction and manual verification."
+    "notes": "No Regional Calendars summary table; all 12 Saura *adi solar ingress timestamps extracted via local English Tesseract OCR from the daily pages. Pre-modern ayanamsa shifts ingresses 57–73 min earlier than modern Lahiri, flipping Aadi 1959 (16 Jul vs 17 Jul)."
   },
   {
     "id": "wayback-imd-2021",

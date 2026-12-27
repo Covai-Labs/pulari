@@ -6,19 +6,21 @@ Engine method: `swisseph-2.10.03-moshier-lahiri-chennai-sunset`
 
 | Metric | Value |
 |---|---:|
-| Total reference assertions | 74 |
-| Matched | 73 |
-| Discrepancies | 1 |
-| Ingested sources | 5 |
-| Pending archival sources | 4 |
+| Total reference assertions | 86 |
+| Matched | 84 |
+| Discrepancies | 2 |
+| Ingested sources | 6 |
+| Pending archival sources | 3 |
 | Near-sunset boundaries (±300s, 1900–2100) | 13 |
 
 ## Discrepancies
 
 | ID | Source | Year / Month | Expected | Calculated | Δ Days | Engine / Source Method | Sunset Margin | Confidence | Classification |
 |---|---|---|---|---|---:|---|---:|---|---|
+| `ia-1959-03` | [ia-rp-1959](https://archive.org/details/jXQw_rashtriya-panchang-1959-the-director-general-of-observatories) | 1959 Aadi | 1959-07-16 | 1959-07-17 | -1 | `swisseph-2.10.03-moshier-lahiri-chennai-sunset` / `imd-rp-1959-saura-ingress` | 3131s | medium | `unresolved` |
 | `gazette-2026-08-19` | [tn-gazette-2026-08-19](https://www.stationeryprinting.tn.gov.in/gazette/2026/33_II_2_2026.pdf) | 2026 Aavani | Aavani 2 | Aavani 3 | -1 | `swisseph-2.10.03-moshier-lahiri-chennai-sunset` / `unknown` | -37821s | high | `source_conflict` |
 
+- **`ia-1959-03`**: Saura Sravanadi h. 18-28 (1959-07-16 18:28 IST) is 11m before Chennai sunset (18:39 IST), implying 1959-07-16. Modern Lahiri crossing is 19:31 IST (52m after sunset), giving 1959-07-17. ~64m shift reflects the earlier 1959 ayanamsa (printed 23°17'19").
 - **`gazette-2026-08-19`**: Gazette prints Aavani 2 for 19 August 2026 (implies 18 August start). IMD and solar ingress at ~07:59 IST on 17 August imply Aavani 3. Cause unresolved.
 
 ## Near-Sunset Boundaries (±300s, 1900–2100)
@@ -45,5 +47,4 @@ Engine method: `swisseph-2.10.03-moshier-lahiri-chennai-sunset`
 |---|---|---|---|---|
 | [imd-rp-tamil-2023-27](https://packolkata.imd.gov.in/rashtriya-panchang-others.php) | 2023-2027 | `official_government_pdf` | high | Tamil-language editions for cross-checking against the English tables. |
 | [ia-rp-collection](https://archive.org/details/rashtriya-panchang) | 2018-2020 | `archive_scan` | medium | OCR/scanned PDFs; extracted dates must be visually spot-checked before promoting to high confidence. |
-| [ia-rp-1959](https://archive.org/details/jXQw_rashtriya-panchang-1959-the-director-general-of-observatories) | 1959 | `archive_scan` | medium | Early post-1957 historical scan queued for extraction and manual verification. |
 | [wayback-imd-2021](https://web.archive.org/web/20210419022805/http://packolkata.gov.in/rashtriya-panchang-english.php) | 2020-2022 | `wayback_snapshot` | medium | Archived government portal snapshot for locating 2020-21 and 2021-22 PDFs. |
