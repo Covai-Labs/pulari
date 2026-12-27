@@ -1,0 +1,52 @@
+# தமிழ் நாட்காட்டி · Tamil Calendar
+
+[Open the calendar](https://deadrat-in.github.io/tamil-calendar/) · [Build status](https://github.com/deadrat-in/tamil-calendar/actions)
+
+தமிழ் மாதம், ஆங்கிலத் தேதி, சூரியன் மற்றும் நிலவின் உதயம், மறைவு, நிலவின் பிறைகள், கிரகணங்கள் ஆகியவற்றை இணையமின்றிப் பார்க்கலாம்.
+
+Choose a Tamil month by clicking its name. Select a date to see local sunrise, sunset, daylight duration, moonrise, moonset and illumination. Click the year beside the sky events for eclipses, solstices and equinoxes. Choose a city or enter coordinates and an IANA time zone. Negative coordinates mean south or west.
+
+The interface starts in Tamil with Chennai selected. City and language preferences stay in the browser. No login, analytics, location permission or backend. Wait for the offline indicator in the footer before disconnecting. The app caches its fonts, code and city index. Browser storage can be cleared or evicted.
+
+## Calculation conventions
+
+- The **Tamil date for a given Gregorian date** follows a fixed Chennai reference (13.0827° N, 80.2707° E, sea level, UTC+05:30 extended across the range). Changing cities changes the local clock and sky events. Today follows the selected city's civil date.
+- Swiss Ephemeris 2.10.03 with Moshier and Lahiri sidereal mode supplies the apparent geocentric solar crossings at multiples of 30°. A crossing strictly before Chennai sunset starts the month on that date. At or after sunset, the month starts the next day. Comparisons use unrounded times. The method panel flags crossings within five minutes of sunset.
+- Each row in src/data/months.json contains the Gregorian start, crossing timestamp and reference sunset timestamp. The final boundary closes Panguni. Coverage is Chithirai 1900 through Panguni ending 14 April 2101.
+- Astronomy Engine 2.1.19 computes local events in the browser. Solar rise and set use the Sun's centre at −50 arcminutes, following the [USNO definition](https://aa.usno.navy.mil/faq/RST_defs). A flat horizon is assumed. Weather, terrain and actual elevation can shift observed times. Times use a 24-hour clock rounded to minutes. A dash indicates no event on the local date.
+- Moon illumination is sampled halfway through the local day. Phase icons are schematic. Quarter events are timed separately. Eclipse cards use the local solar peak or lunar maximum when the relevant body is above the horizon at peak. Otherwise they report the global peak in the selected time zone. Partial visibility near the horizon is possible even when peak is below it.
+- Historical and future dates are calculated estimates. Historical time zone information and future civil rules depend on the browser's time zone database.
+
+## Validation
+
+The twelve month starts for 2026–27 match the [IMD Tamil Nadu table](https://packolkata.imd.gov.in/panchang/en/regional-calendars). The [19 August 2026 Tamil Nadu Gazette](https://www.stationeryprinting.tn.gov.in/gazette/2026/33_II_2_2026.pdf) prints Aavani 2. This method gives Aavani 3 because the 17 August crossing was around 07:59 IST, well before sunset. The reason for the published difference remains unresolved. No overrides are applied. Other years have continuity checks and have not been exhaustively compared to publications.
+
+The browser engine matched 713 of 730 Chennai rise/set times exactly at minute resolution from 14 April 2026 to 13 April 2027. All were within one minute. To repeat, save the [USNO annual tables](https://aa.usno.navy.mil/data/RS_OneYear) for 2026 and 2027 at the reference coordinates and offset, preserving fixed-width spacing. Run `npx tsx scripts/check-usno.ts 2026.txt 2027.txt`.
+
+## Develop
+
+Use Node 24 and npm.
+
+```sh
+npm ci
+npm test
+npm run dev
+```
+
+For offline checks, use `npm run build` and `npm run preview`. Only production builds install a service worker. Serve dist over HTTPS or localhost. Close existing app tabs to activate a waiting update.
+
+To regenerate data and run the browser smoke test on Linux, use a Python virtual environment with Chrome installed. Set CHROME to override the executable path. The [GeoNames city export](https://download.geonames.org/export/dump/cities15000.zip) changes regularly.
+
+```sh
+python -m pip install pyswisseph==2.10.3.2 playwright==1.56.0
+python scripts/months.py
+python scripts/cities.py cities15000.zip
+npm run build
+python tests/browser.py
+```
+
+GitHub Actions runs unit tests, type checks, builds the site and checks navigation, preferences and offline reloads in Chrome. Passing builds on main deploy to GitHub Pages. Pull requests only run checks.
+
+## License
+
+Project code is [AGPL-3.0-only](LICENSE). Third-party data, fonts and libraries retain their own terms. See [credits](NOTICE.md) and the licenses bundled with each build.

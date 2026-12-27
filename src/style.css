@@ -628,3 +628,26 @@ select {
     border-radius: 15px;
   }
 }
+.manual {
+  font-size: 14px;
+  color: #325595;
+  margin-bottom: 8px;
+}
+form label {
+  justify-content: space-between;
+}
+form input,
+form select {
+  background: white;
+  width: 56%;
+  min-width: 0;
+  border-radius: 5px;
+}
+form button {
+  background: var(--blue);
+  color: white;
+  padding: 10px 20px;
+}
+form button:hover:not(:disabled) {
+  background: #29466f;
+}

@@ -128,9 +128,9 @@ function App() {
     first = months[m][0],
     after = months[m + 1][0],
     end = shift(after, -1);
-  const [panel, open] = useState<"city" | "info" | "jump" | "year" | null>(
-    null,
-  );
+  const [panel, open] = useState<
+    "city" | "custom" | "info" | "jump" | "year" | null
+  >(null);
   const close = () => open(null);
   const [query, search] = useState("");
   const [cities, load] = useState<City[]>([]);
@@ -156,8 +156,13 @@ function App() {
     document.documentElement.lang = t("ta", "en");
     save("ta", ta);
   }, [ta]);
+  function choose(c: City) {
+    setCity(c);
+    save("city", c);
+    close();
+  }
   const display = (c: City) =>
-    (ta && c[1] === "IN") || (ta && c[1] === "GB")
+    ta && ["IN", "LK", "GB", "SG"].includes(c[1])
       ? (localNames[c[0]] ?? c[0])
       : c[0];
   const locale = t("ta-IN", "en-GB");
@@ -220,7 +225,12 @@ function App() {
   const hit = query.trim().toLowerCase();
   const results = useMemo(() => {
     const q =
-      hit === "madras" ? "chennai" : hit === "kovai" ? "coimbatore" : hit;
+      new Map([
+        ["madras", "chennai"],
+        ["kovai", "coimbatore"],
+        ["trichy", "tiruchirappalli"],
+        ["bangalore", "bengaluru"],
+      ]).get(hit) ?? hit;
     const base = [
       chennai,
       ...cities.filter((c) => !(c[0] === "Chennai" && c[1] === "IN")),
@@ -469,7 +479,7 @@ function App() {
                       <b>
                         {phase
                           ? labels[phase.type]
-                          : phaseNames[Math.round(day.phase / 45) % 8]}
+                          : phaseNames[Math.floor(day.phase / 90) * 2 + 1]}
                       </b>
                       <small>
                         {day.illumination}% {t("ஒளிர்வு", "illuminated")}
@@ -532,16 +542,13 @@ function App() {
               onChange={(e) => search(e.target.value)}
             />
           </div>
+          <button className="manual" onClick={() => open("custom")}>
+            <MapPin />
+            {t("அட்சரேகை, தீர்க்கரேகை", "Enter coordinates")}
+          </button>
           <div className="options">
             {results.map((c, i) => (
-              <button
-                key={i}
-                onClick={() => {
-                  setCity(c);
-                  save("city", c);
-                  close();
-                }}
-              >
+              <button key={i} onClick={() => choose(c)}>
                 {display(c)} · {c[1]}
                 <small>
                   {c[2].toFixed(2)}, {c[3].toFixed(2)}
@@ -556,6 +563,67 @@ function App() {
                   ? t("ஆங்கிலத்தில் தேடவும்", "No matches. Try a nearby city.")
                   : null}
           </div>
+        </Modal>
+      )}
+      {panel === "custom" && (
+        <Modal title={t("இடம்", "Custom location")} close={close}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const data = new FormData(e.currentTarget);
+              choose([
+                String(data.get("place")).trim() || t("என் இடம்", "My location"),
+                "",
+                Number(data.get("lat")),
+                Number(data.get("lon")),
+                String(data.get("zone")),
+              ]);
+            }}
+          >
+            <label>
+              {t("பெயர்", "Name")}
+              <input
+                name="place"
+                maxLength={30}
+                placeholder={t("என் இடம்", "My location")}
+              />
+            </label>
+            <label>
+              {t("அட்சரேகை", "Latitude")}
+              <input
+                name="lat"
+                required
+                type="number"
+                min={-90}
+                max={90}
+                step="any"
+                defaultValue={city[2]}
+              />
+            </label>
+            <label>
+              {t("தீர்க்கரேகை", "Longitude")}
+              <input
+                name="lon"
+                required
+                type="number"
+                min={-180}
+                max={180}
+                step="any"
+                defaultValue={city[3]}
+              />
+            </label>
+            <label>
+              {t("நேர மண்டலம்", "Time zone")}
+              <select name="zone" defaultValue={zone}>
+                {Array.from(
+                  new Set([zone, "UTC", ...Intl.supportedValuesOf("timeZone")]),
+                ).map((z) => (
+                  <option key={z}>{z}</option>
+                ))}
+              </select>
+            </label>
+            <button type="submit">{t("சேமி", "Save")}</button>
+          </form>
         </Modal>
       )}
       {panel === "jump" && (
@@ -615,6 +683,16 @@ function App() {
             {t("சூரியப் பெயர்ச்சி", "Solar crossing")} {months[m][1].slice(11, 19)}
             <br />
             {t("சூரிய மறைவு", "Sunset")} {months[m][2].slice(11, 19)}
+            {Math.abs(Date.parse(months[m][1]) - Date.parse(months[m][2])) <
+              300000 && (
+              <>
+                <br />
+                {t(
+                  "மறைவுக்கு 5 நிமிடங்களுக்குள் பெயர்ச்சி. கணக்கீட்டு முறையைப் பொறுத்துத் தேதி மாறலாம்.",
+                  "Crossing within five minutes of sunset. A different sunset rule could change this date.",
+                )}
+              </>
+            )}
           </p>
           <p>
             {t(

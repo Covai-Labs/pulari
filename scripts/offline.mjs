@@ -32,6 +32,8 @@ const files = [
   "licenses.txt",
   "manifest.webmanifest",
   "sun.svg",
+  "icon-192.png",
+  "icon-512.png",
   ...readdirSync("dist/assets").map((f) => "assets/" + f),
 ];
 const hash = createHash("sha256");
