@@ -1,0 +1,156 @@
+{
+  "engineMethod": "swisseph-2.10.03-moshier-lahiri-chennai-sunset",
+  "nearSunsetThresholdSeconds": 300,
+  "summary": {
+    "totalReferences": 62,
+    "matched": 61,
+    "discrepancies": 1,
+    "ingestedSources": 4,
+    "pendingSources": 5,
+    "nearSunsetBoundariesTotal": 13
+  },
+  "discrepancies": [
+    {
+      "id": "gazette-2026-08-19",
+      "kind": "spot_day",
+      "sourceId": "tn-gazette-2026-08-19",
+      "sourceTitle": "Tamil Nadu Government Gazette No. 33 Part II Section 2 (19 August 2026)",
+      "sourceUrl": "https://www.stationeryprinting.tn.gov.in/gazette/2026/33_II_2_2026.pdf",
+      "tamilYear": 2026,
+      "month": 4,
+      "monthName": "Aavani",
+      "gregorianDate": "2026-08-19",
+      "expected": "Aavani 2",
+      "calculated": "Aavani 3",
+      "deltaDays": -1,
+      "engineMethod": "swisseph-2.10.03-moshier-lahiri-chennai-sunset",
+      "sourceMethod": "unknown",
+      "crossing": "2026-08-17T07:58:45+05:30",
+      "sunset": "2026-08-17T18:29:06+05:30",
+      "sunsetMarginSeconds": -37821,
+      "nearSunset": false,
+      "confidence": "high",
+      "notes": "Gazette prints Aavani 2 for 19 August 2026 (implies 18 August start). IMD and solar ingress at ~07:59 IST on 17 August imply Aavani 3. Cause unresolved.",
+      "classification": "source_conflict"
+    }
+  ],
+  "nearSunsetBoundaries": [
+    {
+      "tamilYear": 1918,
+      "month": 8,
+      "monthName": "Margazhi",
+      "startDate": "1918-12-16",
+      "crossing": "1918-12-15T17:45:08+05:30",
+      "sunset": "1918-12-15T17:44:41+05:30",
+      "sunsetMarginSeconds": 27
+    },
+    {
+      "tamilYear": 1928,
+      "month": 9,
+      "monthName": "Thai",
+      "startDate": "1929-01-13",
+      "crossing": "1929-01-13T17:58:28+05:30",
+      "sunset": "1929-01-13T18:00:19+05:30",
+      "sunsetMarginSeconds": -111
+    },
+    {
+      "tamilYear": 1945,
+      "month": 2,
+      "monthName": "Aani",
+      "startDate": "1945-06-15",
+      "crossing": "1945-06-14T18:38:05+05:30",
+      "sunset": "1945-06-14T18:35:37+05:30",
+      "sunsetMarginSeconds": 148
+    },
+    {
+      "tamilYear": 1957,
+      "month": 8,
+      "monthName": "Margazhi",
+      "startDate": "1957-12-16",
+      "crossing": "1957-12-15T17:46:10+05:30",
+      "sunset": "1957-12-15T17:44:50+05:30",
+      "sunsetMarginSeconds": 80
+    },
+    {
+      "tamilYear": 1967,
+      "month": 9,
+      "monthName": "Thai",
+      "startDate": "1968-01-15",
+      "crossing": "1968-01-14T18:00:33+05:30",
+      "sunset": "1968-01-14T18:00:32+05:30",
+      "sunsetMarginSeconds": 1
+    },
+    {
+      "tamilYear": 1996,
+      "month": 8,
+      "monthName": "Margazhi",
+      "startDate": "1996-12-16",
+      "crossing": "1996-12-15T17:46:23+05:30",
+      "sunset": "1996-12-15T17:45:00+05:30",
+      "sunsetMarginSeconds": 83
+    },
+    {
+      "tamilYear": 2000,
+      "month": 10,
+      "monthName": "Maasi",
+      "startDate": "2001-02-13",
+      "crossing": "2001-02-12T18:13:53+05:30",
+      "sunset": "2001-02-12T18:13:47+05:30",
+      "sunsetMarginSeconds": 6
+    },
+    {
+      "tamilYear": 2033,
+      "month": 3,
+      "monthName": "Aadi",
+      "startDate": "2033-07-17",
+      "crossing": "2033-07-16T18:43:33+05:30",
+      "sunset": "2033-07-16T18:39:28+05:30",
+      "sunsetMarginSeconds": 245
+    },
+    {
+      "tamilYear": 2039,
+      "month": 10,
+      "monthName": "Maasi",
+      "startDate": "2040-02-13",
+      "crossing": "2040-02-13T18:11:03+05:30",
+      "sunset": "2040-02-13T18:13:54+05:30",
+      "sunsetMarginSeconds": -171
+    },
+    {
+      "tamilYear": 2055,
+      "month": 4,
+      "monthName": "Aavani",
+      "startDate": "2055-08-17",
+      "crossing": "2055-08-17T18:26:29+05:30",
+      "sunset": "2055-08-17T18:29:09+05:30",
+      "sunsetMarginSeconds": -160
+    },
+    {
+      "tamilYear": 2072,
+      "month": 3,
+      "monthName": "Aadi",
+      "startDate": "2072-07-16",
+      "crossing": "2072-07-16T18:35:06+05:30",
+      "sunset": "2072-07-16T18:39:30+05:30",
+      "sunsetMarginSeconds": -264
+    },
+    {
+      "tamilYear": 2078,
+      "month": 10,
+      "monthName": "Maasi",
+      "startDate": "2079-02-13",
+      "crossing": "2079-02-13T18:12:42+05:30",
+      "sunset": "2079-02-13T18:13:59+05:30",
+      "sunsetMarginSeconds": -77
+    },
+    {
+      "tamilYear": 2094,
+      "month": 5,
+      "monthName": "Purattasi",
+      "startDate": "2094-09-18",
+      "crossing": "2094-09-17T18:11:42+05:30",
+      "sunset": "2094-09-17T18:08:27+05:30",
+      "sunsetMarginSeconds": 195
+    }
+  ]
+}
