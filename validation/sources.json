@@ -1,0 +1,101 @@
+[
+  {
+    "id": "imd-rp-2022-26",
+    "title": "IMD Rashtriya Panchang (English editions, 2022-23 through 2025-26)",
+    "publisher": "India Meteorological Department, Positional Astronomy Centre",
+    "url": "https://packolkata.imd.gov.in/rashtriya-panchang-english.php",
+    "era": "2022-2026",
+    "sourceType": "official_government_pdf",
+    "status": "ingested",
+    "confidence": "high",
+    "notes": "Regional Calendar, Tamil Nadu (Solar) column."
+  },
+  {
+    "id": "imd-rp-2026-27",
+    "title": "IMD Regional Calendars 2026-27 (Tamil Nadu Solar)",
+    "publisher": "India Meteorological Department, Positional Astronomy Centre",
+    "url": "https://packolkata.imd.gov.in/panchang/en/regional-calendars",
+    "era": "2026-2027",
+    "sourceType": "official_government_pdf",
+    "status": "ingested",
+    "confidence": "high",
+    "notes": "Official online regional calendar table."
+  },
+  {
+    "id": "tn-gazette-2009-04-28",
+    "title": "Tamil Nadu Government Gazette Extraordinary No. 110 (28 April 2009)",
+    "publisher": "Government of Tamil Nadu, Stationery and Printing",
+    "url": "https://stationeryprinting.tn.gov.in/extraordinary/2009/110-Ex-VI-2.pdf",
+    "era": "2009",
+    "sourceType": "official_gazette_pdf",
+    "status": "ingested",
+    "confidence": "high",
+    "notes": "Prints both Gregorian (28 April 2009) and Tamil (Chithirai 15) dates."
+  },
+  {
+    "id": "tn-gazette-2026-08-19",
+    "title": "Tamil Nadu Government Gazette No. 33 Part II Section 2 (19 August 2026)",
+    "publisher": "Government of Tamil Nadu, Stationery and Printing",
+    "url": "https://www.stationeryprinting.tn.gov.in/gazette/2026/33_II_2_2026.pdf",
+    "era": "2026",
+    "sourceType": "official_gazette_pdf",
+    "status": "ingested",
+    "confidence": "high",
+    "notes": "Prints Aavani 2 for 19 August 2026, implying an 18 August start; IMD and solar ingress imply 17 August (Aavani 3)."
+  },
+  {
+    "id": "imd-rp-tamil-2023-27",
+    "title": "IMD Rashtriya Panchang (Tamil editions, 2023-2027)",
+    "publisher": "India Meteorological Department, Positional Astronomy Centre",
+    "url": "https://packolkata.imd.gov.in/rashtriya-panchang-others.php",
+    "era": "2023-2027",
+    "sourceType": "official_government_pdf",
+    "status": "pending_extraction",
+    "confidence": "high",
+    "notes": "Tamil-language editions for cross-checking against the English tables."
+  },
+  {
+    "id": "ia-rp-collection",
+    "title": "Internet Archive Rashtriya Panchang collection (includes 2018-2020)",
+    "publisher": "Internet Archive / IMD",
+    "url": "https://archive.org/details/rashtriya-panchang",
+    "era": "2018-2020",
+    "sourceType": "archive_scan",
+    "status": "pending_extraction",
+    "confidence": "medium",
+    "notes": "OCR/scanned PDFs; extracted dates must be visually spot-checked before promoting to high confidence."
+  },
+  {
+    "id": "ia-rp-1992-93",
+    "title": "Rashtriya Panchang Saka Era 1914 (1992-1993 AD, English)",
+    "publisher": "Internet Archive / IMD",
+    "url": "https://archive.org/details/ijpk-rashtriya-panchang-saka-era-1914-1992-1993-ad-engl",
+    "era": "1992-1993",
+    "sourceType": "archive_scan",
+    "status": "pending_extraction",
+    "confidence": "medium",
+    "notes": "Historical scan queued for extraction and manual verification."
+  },
+  {
+    "id": "ia-rp-1959",
+    "title": "Rashtriya Panchang 1959 (Director General of Observatories)",
+    "publisher": "Internet Archive / IMD",
+    "url": "https://archive.org/details/jXQw_rashtriya-panchang-1959-the-director-general-of-observatories",
+    "era": "1959",
+    "sourceType": "archive_scan",
+    "status": "pending_extraction",
+    "confidence": "medium",
+    "notes": "Early post-1957 historical scan queued for extraction and manual verification."
+  },
+  {
+    "id": "wayback-imd-2021",
+    "title": "Wayback Machine snapshot of IMD Rashtriya Panchang English page (April 2021)",
+    "publisher": "Internet Archive Wayback Machine / IMD",
+    "url": "https://web.archive.org/web/20210419022805/http://packolkata.gov.in/rashtriya-panchang-english.php",
+    "era": "2020-2022",
+    "sourceType": "wayback_snapshot",
+    "status": "pending_extraction",
+    "confidence": "medium",
+    "notes": "Archived government portal snapshot for locating 2020-21 and 2021-22 PDFs."
+  }
+]
