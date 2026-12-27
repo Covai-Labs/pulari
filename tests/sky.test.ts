@@ -30,15 +30,41 @@ test("all Tamil months are continuous including both endpoints", () => {
     assert.equal(tamilDay(shift(months[i + 1][0], -1)), daysIn(i));
   }
 });
-test("IMD Tamil Nadu calendar 2026–27", () => {
-  const start = indexOfMonth("2026-04-14");
-  assert.deepEqual(
-    months.slice(start, start + 12).map((m) => m[0].slice(5)),
-    "04-14 05-15 06-15 07-17 08-17 09-17 10-18 11-17 12-16 01-15 02-13 03-15".split(
-      " ",
-    ),
-  );
-  assert.equal(tamilDay("2026-08-19"), 3);
+// IMD English editions, Regional Calendar, Tamil Nadu (Solar) column.
+const starts = [
+  [
+    2022,
+    "04-14 05-15 06-15 07-17 08-17 09-17 10-18 11-17 12-16 01-15 02-13 03-15",
+  ],
+  [
+    2023,
+    "04-14 05-15 06-15 07-17 08-17 09-17 10-18 11-17 12-16 01-15 02-13 03-14",
+  ],
+  [
+    2024,
+    "04-14 05-14 06-15 07-16 08-17 09-17 10-17 11-16 12-16 01-14 02-13 03-15",
+  ],
+  [
+    2025,
+    "04-14 05-15 06-15 07-16 08-17 09-17 10-17 11-16 12-16 01-14 02-13 03-15",
+  ],
+  [
+    2026,
+    "04-14 05-15 06-15 07-17 08-17 09-17 10-18 11-17 12-16 01-15 02-13 03-15",
+  ],
+] as const;
+for (const [year, dates] of starts) {
+  test(`IMD Tamil month starts for Chithirai ${year} through Panguni`, () => {
+    const start = (year - 1900) * 12;
+    assert.deepEqual(
+      months.slice(start, start + 12).map(([date]) => date),
+      dates.split(" ").map((date, i) => `${year + Number(i >= 9)}-${date}`),
+    );
+  });
+}
+test("Tamil Nadu Gazette sample and documented Aavani discrepancy", () => {
+  assert.equal(tamilDay("2009-04-28"), 15);
+  assert.equal(tamilDay("2026-08-19"), 3); // Gazette prints 2. IMD implies 3.
 });
 test("USNO Chennai (UTC+05:30) within one minute", () => {
   for (const [date, rise, set] of [
