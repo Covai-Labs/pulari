@@ -9,8 +9,8 @@ import {
 
 test("historical validation pipeline matches committed references and records Aavani conflict", () => {
   const report = runValidation();
-  assert.equal(report.summary.totalReferences, 62);
-  assert.equal(report.summary.matched, 61);
+  assert.equal(report.summary.totalReferences, 74);
+  assert.equal(report.summary.matched, 73);
   assert.equal(report.summary.discrepancies, 1);
 
   const [d] = report.discrepancies;

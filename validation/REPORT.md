@@ -6,11 +6,11 @@ Engine method: `swisseph-2.10.03-moshier-lahiri-chennai-sunset`
 
 | Metric | Value |
 |---|---:|
-| Total reference assertions | 62 |
-| Matched | 61 |
+| Total reference assertions | 74 |
+| Matched | 73 |
 | Discrepancies | 1 |
-| Ingested sources | 4 |
-| Pending archival sources | 5 |
+| Ingested sources | 5 |
+| Pending archival sources | 4 |
 | Near-sunset boundaries (±300s, 1900–2100) | 13 |
 
 ## Discrepancies
@@ -45,6 +45,5 @@ Engine method: `swisseph-2.10.03-moshier-lahiri-chennai-sunset`
 |---|---|---|---|---|
 | [imd-rp-tamil-2023-27](https://packolkata.imd.gov.in/rashtriya-panchang-others.php) | 2023-2027 | `official_government_pdf` | high | Tamil-language editions for cross-checking against the English tables. |
 | [ia-rp-collection](https://archive.org/details/rashtriya-panchang) | 2018-2020 | `archive_scan` | medium | OCR/scanned PDFs; extracted dates must be visually spot-checked before promoting to high confidence. |
-| [ia-rp-1992-93](https://archive.org/details/ijpk-rashtriya-panchang-saka-era-1914-1992-1993-ad-engl) | 1992-1993 | `archive_scan` | medium | Historical scan queued for extraction and manual verification. |
 | [ia-rp-1959](https://archive.org/details/jXQw_rashtriya-panchang-1959-the-director-general-of-observatories) | 1959 | `archive_scan` | medium | Early post-1957 historical scan queued for extraction and manual verification. |
 | [wayback-imd-2021](https://web.archive.org/web/20210419022805/http://packolkata.gov.in/rashtriya-panchang-english.php) | 2020-2022 | `wayback_snapshot` | medium | Archived government portal snapshot for locating 2020-21 and 2021-22 PDFs. |

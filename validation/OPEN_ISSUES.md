@@ -34,6 +34,6 @@ Queued in [sources.json](sources.json) with `status: "pending_extraction"`:
 
 - [ ] `imd-rp-tamil-2023-27` — cross-check Tamil-language IMD editions against the English tables.
 - [ ] `ia-rp-collection` (2018–2020) — run `scripts/extract-archive.py` and visually verify scanned pages.
-- [ ] `ia-rp-1992-93` — live check showed Archive.org's `_djvu.txt` only contains a repeating digitization watermark (`AAIS(USA)`), not page text. Needs PDF image OCR (e.g. `tesseract`) or visual reading.
+- [x] `ia-rp-1992-93` — visually verified from scan page xi (`page/n11/mode/2up`). All **12/12** Tamil Nadu solar month starts match and are now in [references.json](references.json).
 - [ ] `ia-rp-1959` — live check showed Archive.org's `_djvu.txt` ran Devanagari OCR on an English scan, producing garbled text. Needs English `tesseract` on the PDF pages or visual reading.
 - [ ] `wayback-imd-2021` — locate and extract 2020–21 and 2021–22 IMD PDFs from the archived portal snapshot.

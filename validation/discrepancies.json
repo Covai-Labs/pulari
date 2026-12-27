@@ -2,11 +2,11 @@
   "engineMethod": "swisseph-2.10.03-moshier-lahiri-chennai-sunset",
   "nearSunsetThresholdSeconds": 300,
   "summary": {
-    "totalReferences": 62,
-    "matched": 61,
+    "totalReferences": 74,
+    "matched": 73,
     "discrepancies": 1,
-    "ingestedSources": 4,
-    "pendingSources": 5,
+    "ingestedSources": 5,
+    "pendingSources": 4,
     "nearSunsetBoundariesTotal": 13
   },
   "discrepancies": [

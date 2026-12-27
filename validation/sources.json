@@ -69,12 +69,12 @@
     "id": "ia-rp-1992-93",
     "title": "Rashtriya Panchang Saka Era 1914 (1992-1993 AD, English)",
     "publisher": "Internet Archive / IMD",
-    "url": "https://archive.org/details/ijpk-rashtriya-panchang-saka-era-1914-1992-1993-ad-engl",
+    "url": "https://archive.org/details/ijpk-rashtriya-panchang-saka-era-1914-1992-1993-ad-engl/page/n11/mode/2up",
     "era": "1992-1993",
     "sourceType": "archive_scan",
-    "status": "pending_extraction",
-    "confidence": "medium",
-    "notes": "Historical scan queued for extraction and manual verification."
+    "status": "ingested",
+    "confidence": "high",
+    "notes": "Visually verified from scan page xi (Regional Calendars—contd., Tamil Nadu Solar column). All 12/12 month starts match."
   },
   {
     "id": "ia-rp-1959",
