@@ -1,0 +1,50 @@
+"""Smoke test built app in Chrome, with an optional deployed site URL."""
+import os
+import sys
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
+
+from playwright.sync_api import sync_playwright, expect
+
+if len(sys.argv) > 1:
+    url = sys.argv[1]
+else:
+    server = ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, directory='dist'))
+    Thread(target=server.serve_forever, daemon=True).start()
+    url = f'http://127.0.0.1:{server.server_port}/'
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(executable_path=os.getenv('CHROME', '/usr/bin/google-chrome'))
+    page = browser.new_page(viewport={'width': 1280, 'height': 960})
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.goto(url)
+    page.get_by_text('English', exact=True).click()
+    expect(page.locator('footer')).to_contain_text('Offline ready', timeout=60000)
+    page.wait_for_function('navigator.serviceWorker.controller !== null')
+    page.locator('.title').click()
+    page.locator('select').select_option('2026')
+    page.locator('.jump button').filter(has_text='Aavani').click()
+    page.get_by_role('button', name='Aavani 3, 2026-08-19').click()
+    expect(page.locator('.art')).to_contain_text('19 August 2026')
+    page.get_by_role('button', name='Next month').click()
+    expect(page.locator('h1')).to_have_text('Purattasi')
+    page.locator('.horizon .row button').click()
+    expect(page.locator('.annual')).to_contain_text('Solar eclipse')
+    page.keyboard.press('Escape')
+    page.context.set_offline(True)
+    page.reload()
+    page.locator('nav button').first.click()
+    page.locator('input').fill('Coimbatore')
+    page.locator('.options button').first.click()
+    expect(page.locator('.place')).to_contain_text('Coimbatore')
+    page.set_viewport_size({'width': 360, 'height': 740})
+    page.locator('.lang').click()
+    expect(page.locator('.place')).to_contain_text('கோயம்புத்தூர்')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.reload()
+    expect(page.locator('.place')).to_contain_text('கோயம்புத்தூர்')
+    assert not errors, errors
+    browser.close()
+print('Passed browser and offline checks')
