@@ -50,6 +50,28 @@ export function midnight(iso: string, zone: string) {
     Temporal.PlainDate.from(iso).toZonedDateTime(zone).epochMilliseconds,
   );
 }
+export type NumeralStyle = "positional" | "traditional";
+const digits = "௦௧௨௩௪௫௬௭௮௯";
+export function tamilNumber(n: number, style: NumeralStyle = "positional") {
+  if (!Number.isInteger(n) || n < 0 || n > 9999) return String(n);
+  if (style === "positional" || n < 10)
+    return String(n).replace(/\d/g, (d) => digits[+d]);
+  const places: [number, string][] = [
+    [1000, "௲"],
+    [100, "௱"],
+    [10, "௰"],
+  ];
+  let rem = n;
+  let out = "";
+  for (const [unit, sign] of places) {
+    const q = Math.floor(rem / unit);
+    if (q) {
+      out += (q > 1 ? digits[q] : "") + sign;
+      rem %= unit;
+    }
+  }
+  return out + (rem ? digits[rem] : "");
+}
 export function clock(d: Date | null, zone: string) {
   if (!d) return "—";
   return new Intl.DateTimeFormat("en-GB", {

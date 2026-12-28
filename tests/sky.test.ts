@@ -7,6 +7,7 @@ import {
   indexOfMonth,
   shift,
   tamilDay,
+  tamilNumber,
   clock,
   chennai,
   midnight,
@@ -113,4 +114,24 @@ test("eclipses, moon quarters, and seasons", () => {
   const march = events("2026-03-01", "2026-04-01", chennai);
   assert.ok(march.some((e) => e.type === "lunar" && e.date === "2026-03-03"));
   assert.ok(march.some((e) => e.type === "equinox" && e.date === "2026-03-20"));
+});
+
+test("tamilNumber formats positional and traditional place-value numerals", () => {
+  assert.equal(tamilNumber(0, "positional"), "௦");
+  assert.equal(tamilNumber(1, "positional"), "௧");
+  assert.equal(tamilNumber(10, "positional"), "௧௦");
+  assert.equal(tamilNumber(14, "positional"), "௧௪");
+  assert.equal(tamilNumber(20, "positional"), "௨௦");
+  assert.equal(tamilNumber(32, "positional"), "௩௨");
+  assert.equal(tamilNumber(2026, "positional"), "௨௦௨௬");
+
+  assert.equal(tamilNumber(0, "traditional"), "௦");
+  assert.equal(tamilNumber(1, "traditional"), "௧");
+  assert.equal(tamilNumber(10, "traditional"), "௰");
+  assert.equal(tamilNumber(14, "traditional"), "௰௪");
+  assert.equal(tamilNumber(20, "traditional"), "௨௰");
+  assert.equal(tamilNumber(30, "traditional"), "௩௰");
+  assert.equal(tamilNumber(32, "traditional"), "௩௰௨");
+  assert.equal(tamilNumber(100, "traditional"), "௱");
+  assert.equal(tamilNumber(2026, "traditional"), "௨௲௨௰௬");
 });
