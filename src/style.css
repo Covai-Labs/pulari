@@ -651,3 +651,35 @@ form button {
 form button:hover:not(:disabled) {
   background: #29466f;
 }
+.sym {
+  font-family: "Noto Sans Tamil Variable", sans-serif;
+  font-size: 0.72em;
+  opacity: 0.72;
+  margin-right: 0.25em;
+  vertical-align: middle;
+}
+.legend span.sym {
+  margin-left: 0;
+  margin-right: 0;
+  font-size: 13px;
+}
+.art .sym {
+  opacity: 0.8;
+}
+dialog label.toggle {
+  justify-content: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  cursor: pointer;
+  margin: 14px 0 18px;
+  padding: 10px 12px;
+  background: #f5f6f7;
+  border-radius: 10px;
+}
+dialog label.toggle input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--blue);
+}
