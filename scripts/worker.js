@@ -1,4 +1,4 @@
-const prefix = "tamil-calendar:" + self.registration.scope + ":";
+const prefix = "pulari:" + self.registration.scope + ":";
 const current = prefix + version;
 self.addEventListener("install", (e) =>
   e.waitUntil(
