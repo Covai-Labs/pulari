@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import {
   type City,
+  type NumeralStyle,
   chennai,
   clock,
   dateAt,
@@ -30,6 +31,7 @@ import {
   daysIn,
   last,
   tamilDay,
+  tamilNumber,
 } from "./calendar";
 import { events, sky, type EventType, type SkyEvent } from "./sky";
 import { Moon } from "./Moon";
@@ -113,7 +115,13 @@ function Modal({
 function App() {
   const [ta, language] = useState(() => saved("ta", true));
   const [trad, setTrad] = useState(() => saved("trad", false));
+  const [numeralStyle, setNumeralStyle] = useState<NumeralStyle>(() =>
+    saved<string>("numeralStyle", "positional") === "traditional"
+      ? "traditional"
+      : "positional",
+  );
   const showTrad = ta && trad;
+  const num = (n: number) => (showTrad ? tamilNumber(n, numeralStyle) : n);
   const sym = (char: string, title: string) =>
     showTrad ? (
       <span className="sym" aria-hidden="true" title={title}>
@@ -167,6 +175,9 @@ function App() {
   useEffect(() => {
     save("trad", trad);
   }, [trad]);
+  useEffect(() => {
+    save("numeralStyle", numeralStyle);
+  }, [numeralStyle]);
   function choose(c: City) {
     setCity(c);
     save("city", c);
@@ -405,7 +416,7 @@ function App() {
                       className="cell"
                       onClick={() => pick(iso)}
                     >
-                      <b>{n}</b>
+                      <b>{num(n)}</b>
                       <small>
                         {iso.endsWith("01")
                           ? short(iso)
@@ -430,7 +441,7 @@ function App() {
               )}
             </div>
             <div className="legend">
-              <b>1</b>
+              <b>{num(1)}</b>
               {sym("௳", "நாள் (௳)")}
               {t("தமிழ் தேதி", "Tamil date")}
               <span>{Number(first.slice(-2))}</span>
@@ -444,10 +455,10 @@ function App() {
           <aside className="card" aria-live="polite">
             <div className="art">
               <span>{fmt(date, { weekday: "long" })}</span>
-              <h2>
+              <h2 aria-label={names[m % 12] + " " + tamilDay(date)}>
                 {sym("௴", "மாதம் (௴)")}
                 {names[m % 12]} {sym("௳", "நாள் (௳)")}
-                {tamilDay(date)}
+                {num(tamilDay(date))}
               </h2>
               <span>
                 {fmt(date, { day: "numeric", month: "long", year: "numeric" })}
@@ -721,17 +732,47 @@ function App() {
               "Calculated for 1900–2100. Published calendars may differ.",
             )}
           </p>
-          <label className="toggle">
-            <input
-              type="checkbox"
-              checked={trad}
-              onChange={(e) => setTrad(e.target.checked)}
-            />
-            {t(
-              "பாரம்பரிய வடிவம் (௳ நாள் · ௴ மாதம் · ௵ வருடம்)",
-              "Traditional format (Tamil mode: ௳ day · ௴ month · ௵ year)",
+          <div className="prefs">
+            <label className="toggle">
+              <input
+                type="checkbox"
+                checked={trad}
+                onChange={(e) => setTrad(e.target.checked)}
+              />
+              {t(
+                "பாரம்பரிய வடிவம் (௳ ௴ ௵ · தமிழ் எண்கள்)",
+                "Traditional format (Tamil mode: symbols & numerals)",
+              )}
+            </label>
+            {trad && (
+              <label className="pref-row">
+                {t("எண் வடிவம்", "Numeral style")}
+                <select
+                  value={numeralStyle}
+                  onChange={(e) =>
+                    setNumeralStyle(
+                      e.target.value === "traditional"
+                        ? "traditional"
+                        : "positional",
+                    )
+                  }
+                >
+                  <option value="positional">
+                    {t(
+                      "நவீன தமிழ் எண்கள் (௧௪)",
+                      "Positional Tamil digits (௧௪)",
+                    )}
+                  </option>
+                  <option value="traditional">
+                    {t(
+                      "மரபு தமிழ் எண்கள் (௰௪)",
+                      "Traditional place-value (௰௪)",
+                    )}
+                  </option>
+                </select>
+              </label>
             )}
-          </label>
+          </div>
           <a href={repo}>GitHub · AGPL-3.0</a> ·{" "}
           <a href="./licenses.txt">Licenses</a>
         </Modal>
