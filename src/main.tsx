@@ -116,7 +116,9 @@ function App() {
   const [ta, language] = useState(() => saved("ta", true));
   const [trad, setTrad] = useState(() => saved("trad", false));
   const [numeralStyle, setNumeralStyle] = useState<NumeralStyle>(() =>
-    saved("numeralStyle", "positional"),
+    saved<string>("numeralStyle", "positional") === "traditional"
+      ? "traditional"
+      : "positional",
   );
   const showTrad = ta && trad;
   const num = (n: number) => (showTrad ? tamilNumber(n, numeralStyle) : n);
@@ -748,7 +750,11 @@ function App() {
                 <select
                   value={numeralStyle}
                   onChange={(e) =>
-                    setNumeralStyle(e.target.value as NumeralStyle)
+                    setNumeralStyle(
+                      e.target.value === "traditional"
+                        ? "traditional"
+                        : "positional",
+                    )
                   }
                 >
                   <option value="positional">
