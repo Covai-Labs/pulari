@@ -112,6 +112,14 @@ function Modal({
 }
 function App() {
   const [ta, language] = useState(() => saved("ta", true));
+  const [trad, setTrad] = useState(() => saved("trad", false));
+  const showTrad = ta && trad;
+  const sym = (char: string, title: string) =>
+    showTrad ? (
+      <span className="sym" aria-hidden="true" title={title}>
+        {char}
+      </span>
+    ) : null;
   const t = (a: string, b: string) => (ta ? a : b);
   const names = ta ? tamil : english;
   const [city, setCity] = useState(() => saved("city", chennai));
@@ -156,6 +164,9 @@ function App() {
     document.documentElement.lang = t("ta", "en");
     save("ta", ta);
   }, [ta]);
+  useEffect(() => {
+    save("trad", trad);
+  }, [trad]);
   function choose(c: City) {
     setCity(c);
     save("city", c);
@@ -420,6 +431,7 @@ function App() {
             </div>
             <div className="legend">
               <b>1</b>
+              {sym("௳", "நாள் (௳)")}
               {t("தமிழ் தேதி", "Tamil date")}
               <span>{Number(first.slice(-2))}</span>
               {t("ஆங்கில தேதி", "Gregorian date")}
@@ -433,7 +445,9 @@ function App() {
             <div className="art">
               <span>{fmt(date, { weekday: "long" })}</span>
               <h2>
-                {names[m % 12]} {tamilDay(date)}
+                {sym("௴", "மாதம் (௴)")}
+                {names[m % 12]} {sym("௳", "நாள் (௳)")}
+                {tamilDay(date)}
               </h2>
               <span>
                 {fmt(date, { day: "numeric", month: "long", year: "numeric" })}
@@ -630,6 +644,7 @@ function App() {
         <Modal title={t("மாதத்தைத் தேர்வு செய்க", "Select a month")} close={close}>
           <label>
             <CalendarDays />
+            {sym("௵", "வருடம் (௵)")}
             {t("சித்திரை தொடங்கும் ஆண்டு", "Year starting in Chithirai")}
             <select value={jumpYear} onChange={(e) => setYear(+e.target.value)}>
               {Array.from({ length: 201 }, (_, i) => (
@@ -706,6 +721,17 @@ function App() {
               "Calculated for 1900–2100. Published calendars may differ.",
             )}
           </p>
+          <label className="toggle">
+            <input
+              type="checkbox"
+              checked={trad}
+              onChange={(e) => setTrad(e.target.checked)}
+            />
+            {t(
+              "பாரம்பரிய வடிவம் (௳ நாள் · ௴ மாதம் · ௵ வருடம்)",
+              "Traditional format (Tamil mode: ௳ day · ௴ month · ௵ year)",
+            )}
+          </label>
           <a href={repo}>GitHub · AGPL-3.0</a> ·{" "}
           <a href="./licenses.txt">Licenses</a>
         </Modal>
