@@ -63,7 +63,7 @@ const quarters: Partial<Record<EventType, number>> = {
   full: 180,
   third: 270,
 };
-const repo = "https://github.com/deadrat-in/tamil-calendar";
+const repo = "https://github.com/deadrat-in/pulari";
 function saved<T>(key: string, fallback: T): T {
   try {
     return JSON.parse(localStorage.getItem(key) ?? "null") ?? fallback;
@@ -324,7 +324,7 @@ function App() {
         <div className="wrap row">
           <div className="brand">
             <img src="./sun.svg" alt="" width="41" />
-            {t("தமிழ் நாட்காட்டி", "Tamil Calendar")}
+            {t("புலரி", "Pulari")}
           </div>
           <nav>
             <button

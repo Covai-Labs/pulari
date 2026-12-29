@@ -1,6 +1,6 @@
-# தமிழ் நாட்காட்டி · Tamil Calendar
+# புலரி · Pulari
 
-[Open the calendar](https://deadrat-in.github.io/tamil-calendar/) · [Build status](https://github.com/deadrat-in/tamil-calendar/actions)
+[Open the calendar](https://deadrat-in.github.io/pulari/) · [Build status](https://github.com/deadrat-in/pulari/actions)
 
 தமிழ் மாதம், ஆங்கிலத் தேதி, சூரியன் மற்றும் நிலவின் உதயம், மறைவு, நிலவின் பிறைகள், கிரகணங்கள் ஆகியவற்றை இணையமின்றிப் பார்க்கலாம்.
 
