@@ -42,5 +42,5 @@ if __name__ == '__main__':
     today = dt.date(2026, 4, 14)
     for delta in (-1e-8, 0, 1e-8):
         assert start(today, 1 + delta, 1) == today + dt.timedelta(days=int(delta >= 0))
-    path = Path(__file__).resolve().parents[1] / 'src/data/months.json'
+    path = Path(__file__).resolve().parents[1] / 'packages/core/data/months.json'
     path.write_text('[\n' + ',\n'.join(map(json.dumps, generate())) + '\n]\n')

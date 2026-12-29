@@ -12,7 +12,7 @@ The interface starts in Tamil with Chennai selected. City and language preferenc
 
 - The **Tamil date for a given Gregorian date** follows a fixed Chennai reference (13.0827° N, 80.2707° E, sea level, UTC+05:30 extended across the range). Changing cities changes the local clock and sky events. Today follows the selected city's civil date.
 - Swiss Ephemeris 2.10.03 with Moshier and Lahiri sidereal mode supplies the apparent geocentric solar crossings at multiples of 30°. A crossing strictly before Chennai sunset starts the month on that date. At or after sunset, the month starts the next day. Comparisons use unrounded times. The method panel flags crossings within five minutes of sunset.
-- Each row in src/data/months.json contains the Gregorian start, crossing timestamp and reference sunset timestamp. The final boundary closes Panguni. Coverage is Chithirai 1900 through Panguni ending 14 April 2101.
+- Each row in packages/core/data/months.json contains the Gregorian start, crossing timestamp and reference sunset timestamp. The final boundary closes Panguni. Coverage is Chithirai 1900 through Panguni ending 14 April 2101.
 - Astronomy Engine 2.1.19 computes local events in the browser. Solar rise and set use the Sun's centre at −50 arcminutes, following the [USNO definition](https://aa.usno.navy.mil/faq/RST_defs). A flat horizon is assumed. Weather, terrain and actual elevation can shift observed times. Times use a 24-hour clock rounded to minutes. A dash indicates no event on the local date.
 - Moon illumination is sampled halfway through the local day. Phase icons are schematic. Quarter events are timed separately. Eclipse cards use the local solar peak or lunar maximum when the relevant body is above the horizon at peak. Otherwise they report the global peak in the selected time zone. Partial visibility near the horizon is possible even when peak is below it.
 - Historical and future dates are calculated estimates. Historical time zone information and future civil rules depend on the browser's time zone database.
@@ -50,3 +50,18 @@ GitHub Actions runs unit tests, type checks, builds the site and checks navigati
 ## License
 
 Project code is [AGPL-3.0-only](LICENSE). Third-party data, fonts and libraries retain their own terms. See [credits](NOTICE.md) and the licenses bundled with each build.
+
+## Calendar core
+
+Import from `packages/core` in TypeScript, or use `packages/core/calendar` for dates without astronomy. No DOM or browser storage is required. Month identifiers use the spellings in `english`. The year is the Gregorian year in which Chithirai starts.
+
+```ts
+toTamilDate("2027-01-15") // { yearStart: 2026, month: "Thai", day: 1 }
+toGregorianDate({ yearStart: 2026, month: "Thai", day: 1 }) // "2027-01-15"
+getTamilMonth(2026, "Thai")
+getTamilYear(2026)
+getDayDetails("2027-01-15", chennai)
+getNextOccurrence("Thai", 1, "2026-01-16") // inclusive search, null if exhausted
+```
+
+Conversions throw RangeError for invalid or out-of-range dates. Recurrence skips years missing the requested day.

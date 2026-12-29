@@ -32,21 +32,20 @@ import {
   last,
   tamilDay,
   tamilNumber,
-} from "./calendar";
-import { events, sky, type EventType, type SkyEvent } from "./sky";
+  tamil,
+  english,
+} from "../packages/core/calendar";
+import {
+  events,
+  sky,
+  type EventType,
+  type SkyEvent,
+} from "../packages/core/sky";
 import { Moon } from "./Moon";
 import "@fontsource-variable/noto-sans-tamil";
 import "@fontsource-variable/noto-serif-tamil";
 import "./style.css";
 
-const tamil =
-  "சித்திரை வைகாசி ஆனி ஆடி ஆவணி புரட்டாசி ஐப்பசி கார்த்திகை மார்கழி தை மாசி பங்குனி".split(
-    " ",
-  );
-const english =
-  "Chithirai Vaikasi Aani Aadi Aavani Purattasi Aippasi Karthigai Margazhi Thai Maasi Panguni".split(
-    " ",
-  );
 const localNames: Record<string, string> = {
   Chennai: "சென்னை",
   Coimbatore: "கோயம்புத்தூர்",
@@ -758,16 +757,10 @@ function App() {
                   }
                 >
                   <option value="positional">
-                    {t(
-                      "நவீன தமிழ் எண்கள் (௧௪)",
-                      "Positional Tamil digits (௧௪)",
-                    )}
+                    {t("நவீன தமிழ் எண்கள் (௧௪)", "Positional Tamil digits (௧௪)")}
                   </option>
                   <option value="traditional">
-                    {t(
-                      "மரபு தமிழ் எண்கள் (௰௪)",
-                      "Traditional place-value (௰௪)",
-                    )}
+                    {t("மரபு தமிழ் எண்கள் (௰௪)", "Traditional place-value (௰௪)")}
                   </option>
                 </select>
               </label>
