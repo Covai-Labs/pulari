@@ -701,3 +701,37 @@ dialog label.pref-row select {
   padding: 4px 8px;
   color: #182c49;
 }
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 600;
+}
+.converter label {
+  flex-wrap: wrap;
+}
+.converter input {
+  width: auto;
+  margin-left: auto;
+  background: white;
+  border-radius: 5px;
+}
+.converter output {
+  display: block;
+  font-weight: 600;
+  text-align: center;
+}
+button.primary {
+  width: 100%;
+  padding: 12px;
+  background: var(--blue);
+  color: white;
+  margin-top: 16px;
+}
+button.primary:hover:not(:disabled) {
+  background: #30557f;
+}
