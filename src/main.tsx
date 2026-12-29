@@ -75,7 +75,7 @@ const quarters: Partial<Record<EventType, number>> = {
   full: 180,
   third: 270,
 };
-const repo = "https://github.com/deadrat-in/pulari";
+const repo = "https://github.com/Covai-Labs/pulari";
 function saved<T>(key: string, fallback: T): T {
   try {
     return JSON.parse(localStorage.getItem(key) ?? "null") ?? fallback;

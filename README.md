@@ -1,6 +1,6 @@
 # புலரி · Pulari
 
-[Open the calendar](https://deadrat-in.github.io/pulari/) · [Build status](https://github.com/deadrat-in/pulari/actions)
+[Open the calendar](https://pulari.covai.org/) · [Build status](https://github.com/Covai-Labs/pulari/actions)
 
 தமிழ் மாதம், ஆங்கிலத் தேதி, சூரியன் மற்றும் நிலவின் உதயம், மறைவு, நிலவின் பிறைகள், கிரகணங்கள் ஆகியவற்றை இணையமின்றிப் பார்க்கலாம்.
 
@@ -78,12 +78,12 @@ Select **Subscribe** below the grid. Paste a URL into your calendar app's subscr
 
 | Feed | URL |
 |---|---|
-| Daily dates | https://deadrat-in.github.io/pulari/feeds/dates.ics |
-| Month beginnings | https://deadrat-in.github.io/pulari/feeds/months.ics |
-| Tamil Nadu government holidays | https://deadrat-in.github.io/pulari/feeds/holidays.ics |
-| Full and new moons | https://deadrat-in.github.io/pulari/feeds/moon.ics |
-| Global eclipse peaks | https://deadrat-in.github.io/pulari/feeds/eclipses.ics |
-| Equinoxes and solstices | https://deadrat-in.github.io/pulari/feeds/seasons.ics |
+| Daily dates | https://pulari.covai.org/feeds/dates.ics |
+| Month beginnings | https://pulari.covai.org/feeds/months.ics |
+| Tamil Nadu government holidays | https://pulari.covai.org/feeds/holidays.ics |
+| Full and new moons | https://pulari.covai.org/feeds/moon.ics |
+| Global eclipse peaks | https://pulari.covai.org/feeds/eclipses.ics |
+| Equinoxes and solstices | https://pulari.covai.org/feeds/seasons.ics |
 
 For dates, months and astronomy, each production build generates the previous, current and next three UTC calendar years under `dist/feeds`. Pages also rebuilds monthly. Tamil dates use all-day entries. Astronomical instants use UTC so subscribers see local times. Eclipse visibility depends on location. Feed downloads need a network connection.
 

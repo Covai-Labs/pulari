@@ -50,6 +50,7 @@ export function generateFeeds(now: Date) {
       .get(id)!
       .push(
         "BEGIN:VEVENT",
+        // Preserve existing event identities across the domain migration.
         "UID:" + id + "-" + key + "@deadrat-in.github.io",
         "DTSTAMP:" + updated,
         ...dt,

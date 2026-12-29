@@ -26,7 +26,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-USER_AGENT = "pulari-validation/0.1 (+https://github.com/deadrat-in/pulari)"
+USER_AGENT = "pulari-validation/0.1 (+https://github.com/Covai-Labs/pulari)"
 SAFE_ID = re.compile(r"^[A-Za-z0-9._-]+$")
 CANDIDATES_DIR = (Path(__file__).resolve().parents[1] / "validation" / "candidates").resolve()
 
