@@ -10,7 +10,10 @@ import { holidaysOn, holidayYears } from "../packages/core/holidays";
 import { Moon } from "./Moon";
 import type { Period } from "./printPlan";
 
+import { artwork, seasonInk } from "./artwork";
+import { seasonForMonth } from "../packages/core/seasons";
 type Props = {
+  style: "classic" | "illustrated" | "minimal";
   periods: Period[];
   overview: boolean;
   greg: boolean;
@@ -54,6 +57,7 @@ function Dawn() {
 }
 
 export function CalendarPaper({
+  style,
   periods,
   overview,
   greg,
@@ -127,6 +131,11 @@ export function CalendarPaper({
   const top = binding ? 20 : 10;
   const [w, h] = a3 ? [297, 420] : [210, 297];
   function grid({ first, end }: Period) {
+    const index = indexOfMonth(first);
+    const art =
+      style === "illustrated" && !overview ? artwork(index) : undefined;
+    const season = seasonForMonth(index);
+    const lastSeason = seasonForMonth(indexOfMonth(end));
     const offset = new Date(first).getUTCDay();
     const count = 1 + (Date.parse(end) - Date.parse(first)) / dayMs;
     const rows = Math.ceil((offset + count) / 7);
@@ -156,13 +165,37 @@ export function CalendarPaper({
       }
     }
     return (
-      <section className="paper-month" key={first}>
+      <section
+        className={"paper-month" + (art ? " painted" : "")}
+        key={first}
+        style={
+          art && !mono
+            ? ({ "--ink": seasonInk(index) } as React.CSSProperties)
+            : undefined
+        }
+      >
+        {art && (
+          <img
+            alt=""
+            className="print-art"
+            src={art.print}
+            style={{ objectPosition: art.position }}
+          />
+        )}
         <div className="paper-heading">
           <div>
             <strong>{title}</strong>
             <span>{formatRange(first, end)}</span>
           </div>
-          {!overview && <Dawn />}
+          {art ? (
+            <b className="print-season">
+              {label(season.ta, season.en)}
+              {lastSeason !== season &&
+                " – " + label(lastSeason.ta, lastSeason.en)}
+            </b>
+          ) : (
+            !overview && style !== "minimal" && <Dawn />
+          )}
         </div>
         <div className="paper-week">
           {weekdays.map((d, i) => (
@@ -198,11 +231,7 @@ export function CalendarPaper({
                 key={i}
                 data-day={iso}
                 className={
-                  hasPublic
-                    ? "holiday"
-                    : bankOnly
-                      ? "bank-only"
-                      : undefined
+                  hasPublic ? "holiday" : bankOnly ? "bank-only" : undefined
                 }
               >
                 <b
@@ -213,9 +242,7 @@ export function CalendarPaper({
                   {numeral}
                 </b>
                 <span>
-                  {greg || overview
-                    ? Number(iso.slice(-2))
-                    : formatShort(iso)}
+                  {greg || overview ? Number(iso.slice(-2)) : formatShort(iso)}
                 </span>
                 {angle !== undefined && <Moon angle={angle} />}
                 {!overview && greg && day === 1 && (
@@ -226,7 +253,7 @@ export function CalendarPaper({
                     )}
                   </em>
                 )}
-                {!overview && holiday && <small>{holiday}</small>}
+                {!overview && !art && holiday && <small>{holiday}</small>}
               </div>
             );
           })}
@@ -286,11 +313,9 @@ export function CalendarPaper({
                     ? group[0].first.slice(0, 4)
                     : label("சித்திரை – பங்குனி", "Chithirai – Panguni")}
                 </strong>
-                <span>
-                  {formatRange(group[0].first, group.at(-1)!.end)}
-                </span>
+                <span>{formatRange(group[0].first, group.at(-1)!.end)}</span>
               </div>
-              <Dawn />
+              {style !== "minimal" && <Dawn />}
             </div>
           )}
           <div className="paper-body">{group.map(grid)}</div>
@@ -304,9 +329,7 @@ export function CalendarPaper({
               {holidays && (
                 <>
                   {" · "}
-                  <u className="key-pub">
-                    {label("விடுமுறை", "Holiday")}
-                  </u>
+                  <u className="key-pub">{label("விடுமுறை", "Holiday")}</u>
                   {" · "}
                   <u className="key-bank">
                     {label("வங்கி மட்டும்", "Banks only")}

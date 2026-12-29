@@ -365,3 +365,116 @@
     height: 16cqw;
   }
 }
+
+@media print {
+  .print-art {
+    width: 100%;
+    height: 39cqh;
+    object-fit: cover;
+    flex: none;
+  }
+  .mono .print-art {
+    filter: grayscale(1);
+  }
+  .painted .paper-heading {
+    height: 10cqh;
+    gap: 2cqw;
+    color: var(--ink);
+  }
+  .painted .paper-heading > div {
+    min-width: 0;
+  }
+  .painted .paper-heading strong {
+    text-wrap: balance;
+  }
+  .paper.both .painted .paper-heading strong {
+    font-size: 3.7cqw;
+  }
+  .paper.greg.both .painted .paper-heading strong {
+    font-size: 2.6cqw;
+  }
+  .paper.greg .painted .print-season {
+    font-size: 1.7cqw;
+  }
+  .painted .paper-grid {
+    --soft: #495e60;
+  }
+  .mono .painted .paper-grid {
+    --soft: #444;
+  }
+  .painted .paper-heading span {
+    font-size: 1.9cqw;
+  }
+  .painted .paper-heading strong {
+    font-size: 4.5cqw;
+  }
+  .print-season {
+    font: 650 2.5cqw/1.5 var(--serif);
+    text-align: right;
+  }
+  .painted .paper-week {
+    height: 5cqh;
+    font-size: 1.75cqw;
+  }
+  .both .painted .paper-week {
+    font-size: 1.23cqw;
+  }
+  .painted .paper-grid b {
+    font-size: min(30cqw, 49cqh);
+  }
+  .painted .paper-grid span {
+    font-size: min(10cqw, 18cqh);
+  }
+  .both .painted .paper-grid span {
+    font-size: min(7.6cqw, 16cqh);
+  }
+  .painted .paper-holidays {
+    font-size: 1.72cqw;
+  }
+
+  .paper:not(.portrait) .painted {
+    display: grid;
+    grid-template-columns: 38% 1fr;
+    grid-template-rows: 8cqh auto auto 1fr;
+    column-gap: 2cqw;
+  }
+  .paper:not(.portrait) .print-art {
+    grid-area: 1/1/3/2;
+    height: auto;
+    aspect-ratio: 3/2;
+  }
+  .paper:not(.portrait) .painted .paper-heading {
+    grid-area: 3/1;
+    height: auto;
+    display: block;
+    padding-block: 2cqh;
+  }
+  .paper:not(.portrait) .painted .paper-heading strong {
+    font-size: 2.65cqw;
+  }
+  .paper:not(.portrait) .painted .paper-heading span {
+    display: block;
+    font-size: 1.25cqw;
+    margin-block: 1cqh;
+  }
+  .paper:not(.portrait) .print-season {
+    font-size: 1.45cqw;
+  }
+  .paper:not(.portrait) .painted .paper-week {
+    grid-area: 1/2;
+    height: 8cqh;
+    font-size: 1.1cqw;
+  }
+  .paper.both:not(.portrait) .painted .paper-week {
+    font-size: 1cqw;
+    line-height: 1.4;
+  }
+  .paper:not(.portrait) .painted .paper-grid {
+    grid-area: 2/2/5/3;
+  }
+  .paper:not(.portrait) .painted .paper-holidays {
+    font-size: 1.08cqw;
+    grid-area: 4/1;
+    align-content: start;
+  }
+}

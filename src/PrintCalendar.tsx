@@ -46,6 +46,9 @@ export function PrintCalendar({
   const [range, setRange] = useState({ first: date, end: date });
   const [language, setLanguage] = useState("auto");
   const [a3, setA3] = useState(false);
+  const [style, setStyle] = useState<"classic" | "illustrated" | "minimal">(
+    "classic",
+  );
   const [portrait, setPortrait] = useState(false);
   const [options, setOptions] = useState({
     holidays: true,
@@ -86,6 +89,12 @@ export function PrintCalendar({
       close();
     });
     try {
+      await Promise.all(
+        Array.from(
+          document.querySelectorAll<HTMLImageElement>(".paper img"),
+          (img) => img.decode(),
+        ),
+      );
       await document.fonts.ready;
       if (Capacitor.isNativePlatform())
         await printer.print({
@@ -122,11 +131,7 @@ export function PrintCalendar({
   return (
     <>
       {choosing && (
-        <Modal
-          title={title}
-          close={close}
-          closeLabel={t("மூடு", "Close")}
-        >
+        <Modal title={title} close={close} closeLabel={t("மூடு", "Close")}>
           <div className="print-options">
             <label>
               {t("நாட்காட்டி", "Calendar")}
@@ -145,6 +150,22 @@ export function PrintCalendar({
               >
                 <option value="0">{t("தமிழ்", "Tamil")}</option>
                 <option value="1">{t("ஆங்கிலம்", "Gregorian")}</option>
+              </select>
+            </label>
+            <label>
+              {t("அச்சு வடிவம்", "Print style")}
+              <select
+                value={style}
+                onChange={(e) => {
+                  setStyle(e.target.value as typeof style);
+                  if (e.target.value === "illustrated") setPortrait(true);
+                }}
+              >
+                <option value="classic">{t("வழக்கமான", "Classic")}</option>
+                <option value="illustrated">
+                  {t("ஓவியங்களுடன்", "Illustrated")}
+                </option>
+                <option value="minimal">{t("எளிய", "Minimal")}</option>
               </select>
             </label>
             <label>
@@ -290,6 +311,7 @@ export function PrintCalendar({
             moons,
             portrait,
             a3,
+            style,
             ...options,
           }}
         />

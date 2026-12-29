@@ -150,6 +150,37 @@ with sync_playwright() as p:
         pdf = page.pdf(prefer_css_page_size=True)
         assert len(re.findall(rb'/Type\s*/Page\b', pdf)) == pages
         page.emulate_media(media='screen')
+    # Cached artwork follows Tamil boundaries, including after a reload.
+    for date, month, season in [
+        ('2027-04-14', 'Chithirai', 'Early summer'),
+        ('2027-05-22', 'Vaikasi', 'Early summer'),
+        ('2027-08-24', 'Aavani', 'Rainy season'),
+        ('2027-11-25', 'Karthigai', 'Cool season'),
+    ]:
+        page.goto(url + '?date=' + date)
+        expect(page.locator('.season-name')).to_have_text(season)
+        painting = page.locator('.month-painting')
+        painting.evaluate('img => img.decode()')
+        assert month in painting.evaluate('img => img.currentSrc')
+    page.locator('.num-pref').click()
+    page.get_by_label('Show monthly paintings').uncheck()
+    page.reload()
+    expect(page.locator('h1')).to_have_text('Karthigai')
+    expect(page.locator('.month-painting')).to_have_count(0)
+    page.evaluate("window.print = () => window.printRequested = true")
+    for style in ['illustrated', 'minimal']:
+        page.evaluate('window.printRequested = false')
+        page.get_by_role('button', name='Print', exact=True).click()
+        dialog.get_by_label('Print style').select_option(style)
+        page.locator('.print-options button').click()
+        page.wait_for_function('window.printRequested')
+        page.emulate_media(media='print')
+        expect(page.locator('.paper .dawn')).to_have_count(0)
+        expect(page.locator('.print-art')).to_have_count(int(style == 'illustrated'))
+        if style == 'illustrated':
+            expect(page.locator('.print-season')).to_have_text('Cool season')
+            assert page.locator('.print-art').evaluate('img => img.naturalWidth') == 2160
+        page.emulate_media(media='screen')
     page.context.set_offline(False)
     page.get_by_role('button', name='Subscribe', exact=True).click()
     expect(page.locator('.feed')).to_have_count(6)
