@@ -4,6 +4,7 @@ const licenses = [
   "react",
   "react-dom",
   "scheduler",
+  "@capacitor/core",
   "lucide-react",
   "@js-temporal/polyfill",
   "jsbi",

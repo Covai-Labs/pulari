@@ -94,3 +94,19 @@ Orange corners mark entries in the annual state lists. Choose **TN holidays** to
 Coverage follows the annual annexures for [2026, G.O. 708](https://www.stationeryprinting.tn.gov.in/extraordinary/2025/721_Ex_II_1_2025.pdf) and [2027, G.O. 613](https://www.stationeryprinting.tn.gov.in/extraordinary/2026/437_Ex_II_1_2026.pdf). District holidays, weekly closures and later amendments are outside these lists. Other years have no holiday data. To extend coverage, add the Gazette link and dated entries in `packages/core/holidays.ts`, then check the annual totals and feed tests against the new order.
 
 CI checks the production ICS files with an independent parser. After deployment, the workflow compares the published feeds with the tested build.
+
+## Android
+
+Pulari ships an offline-first Android app (`org.covai.pulari`) built with Capacitor. All calendar data, fonts and the city index are bundled inside the APK, and `android.permission.INTERNET` is explicitly removed. External links (Gazette PDFs and calendar feed downloads) open in the system browser.
+
+- **Debug builds** use application ID `org.covai.pulari.debug` and are built automatically on every pull request by `.github/workflows/android.yml`. Download the `pulari-debug-apk` artifact and its SHA-256 checksum from the workflow run.
+- **Local build** (requires JDK 21 and Android SDK with API 37):
+
+```sh
+npm ci
+npm run build
+npx cap sync android
+cd android && ./gradlew assembleDebug
+```
+
+Minimum supported version is Android 8.0 (API 26). No analytics, tracking or Google Play Services are included.

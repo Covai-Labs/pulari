@@ -1,3 +1,4 @@
+import { Capacitor } from "@capacitor/core";
 import { useState, useMemo, useEffect, useRef, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -59,6 +60,8 @@ import "@fontsource-variable/noto-sans-tamil";
 import "@fontsource-variable/noto-serif-tamil";
 import "./style.css";
 
+const isNative = Capacitor.isNativePlatform();
+const publicBase = isNative ? "https://pulari.covai.org/" : undefined;
 const localNames: Record<string, string> = {
   Chennai: "சென்னை",
   Coimbatore: "கோயம்புத்தூர்",
@@ -190,7 +193,9 @@ function App() {
   const [failed, fail] = useState(false);
   const [offline, ready] = useState(false);
   useEffect(() => {
-    if ("serviceWorker" in navigator && import.meta.env.PROD) {
+    if (isNative) {
+      ready(true);
+    } else if ("serviceWorker" in navigator && import.meta.env.PROD) {
       navigator.serviceWorker
         .register("./sw.js")
         .then(() => navigator.serviceWorker.ready)
@@ -289,7 +294,7 @@ function App() {
   const selectedHoliday = holidayText(date);
   const feedLabel = t("நாட்காட்டி சந்தா", "Subscribe");
   const shareLabel = t("பகிர்", "Share date");
-  const dateLink = new URL("?date=" + date, location.href).href;
+  const dateLink = new URL("?date=" + date, publicBase ?? location.href).href;
   const dateText =
     names[m % 12] +
     " " +
@@ -812,7 +817,10 @@ function App() {
             )}
           </p>
           {feedIds.map((id) => {
-            const link = new URL("./feeds/" + id + ".ics", location.href).href;
+            const link = new URL(
+              "./feeds/" + id + ".ics",
+              publicBase ?? location.href,
+            ).href;
             const name = feeds[id][ta ? 0 : 1];
             return (
               <div className="feed" key={id}>
