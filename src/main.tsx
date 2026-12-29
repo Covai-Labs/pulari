@@ -53,6 +53,7 @@ import {
   holidayYears,
   holidays,
   holidaysOn,
+  nextHolidaysAfter,
   type HolidayYear,
 } from "../packages/core/holidays";
 import { CopyButton } from "./CopyButton";
@@ -277,10 +278,9 @@ function App() {
     .join(" · ");
   const selectedBankOnly =
     selectedHolidays.length > 0 && selectedHolidays.every((h) => h.banksOnly);
-  const nextHoliday = useMemo(
-    () => holidays.find((h) => h.date > date) ?? null,
-    [date],
-  );
+  const nextHolidays = useMemo(() => nextHolidaysAfter(date), [date]);
+  const nextHoliday = nextHolidays[0] ?? null;
+  const nextHolidayLabel = nextHolidays.map((h) => h.names[ta ? 0 : 1]).join(" · ");
   const yearHasHolidayData = holidayYears.includes(year as HolidayYear);
   const openHolidays = () => {
     const remainingInYear = holidays.some(
@@ -657,7 +657,7 @@ function App() {
                 <Flag size={16} />
                 <div>
                   <small>{t("அடுத்த விடுமுறை", "Next holiday")}</small>
-                  <b>{nextHoliday.names[ta ? 0 : 1]}</b>
+                  <b>{nextHolidayLabel}</b>
                   <span>
                     {shortTamilDate(nextHoliday.date)} ·{" "}
                     {fmt(nextHoliday.date, {
@@ -1014,13 +1014,14 @@ function App() {
             {holidays
               .filter((h) => h.year === holidayYear)
               .map((h) => {
-                const isNext = nextHoliday?.date === h.date && nextHoliday?.id === h.id;
+                const isNextDate = nextHoliday?.date === h.date;
+                const isFirstNext = isNextDate && nextHoliday?.id === h.id;
                 return (
                   <button
                     key={h.id}
-                    ref={isNext ? nextHolidayRef : undefined}
+                    ref={isFirstNext ? nextHolidayRef : undefined}
                     className={
-                      (isNext ? "next " : "") +
+                      (isNextDate ? "next " : "") +
                       (h.banksOnly ? "bank-only" : "")
                     }
                     onClick={() => {
@@ -1037,7 +1038,7 @@ function App() {
                     </time>
                     <span>
                       {h.names[ta ? 0 : 1]}
-                      {isNext && (
+                      {isNextDate && (
                         <em className="badge">
                           {t("அடுத்தது", "Next")}
                         </em>

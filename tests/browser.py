@@ -83,6 +83,10 @@ with sync_playwright() as p:
     expect(page.locator('.art')).to_contain_text('16 January 2027')
     page.goto(url + '?date=2027-02-30')
     expect(page.locator('[aria-current="date"]')).to_be_visible()
+    page.goto(url + '?date=2025-01-15')
+    expect(page.locator('.next-holiday')).to_have_count(0)
+    page.goto(url + '?date=2027-08-14')
+    expect(page.locator('.next-holiday')).to_contain_text('Independence Day · Milad')
     page.goto(url + '?date=2027-01-15')
     expect(page.locator('.holiday-detail')).to_contain_text('Pongal')
     expect(page.locator('.cell[aria-pressed=true] .holiday-mark')).to_have_count(1)
@@ -102,11 +106,11 @@ with sync_playwright() as p:
     page.goto(url + '?date=2027-05-15')
     page.evaluate("window.print = () => window.printRequested = true")
     for language, option, count, last in [
-        ('நாட்காட்டியை அச்சிடு', 0, 32, '2027-06-15'),
-        ('Print calendar', 1, 31, '2027-05-31'),
+        ('அச்சிடு', 0, 32, '2027-06-15'),
+        ('Print', 1, 31, '2027-05-31'),
     ]:
         page.evaluate("window.printRequested = false")
-        page.get_by_role('button', name=language).click()
+        page.get_by_role('button', name=language, exact=True).click()
         page.locator('.print-options select').first.select_option(str(option))
         page.locator('.print-options button').click()
         page.wait_for_function('window.printRequested')
@@ -125,7 +129,7 @@ with sync_playwright() as p:
         if option == 0:
             page.locator('.lang').click()
     for scope, pages in [('year', 12), ('overview', 1)]:
-        page.get_by_role('button', name='Print calendar').click()
+        page.get_by_role('button', name='Print', exact=True).click()
         dialog.get_by_role('combobox', name='Calendar', exact=True).select_option('0')
         dialog.get_by_label('Period').select_option(scope)
         dialog.get_by_role('combobox', name='Year', exact=True).select_option('2027')
