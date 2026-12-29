@@ -1,5 +1,6 @@
 """Smoke test built app in Chrome, with an optional deployed site URL."""
 import os
+import re
 import sys
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -97,7 +98,31 @@ with sync_playwright() as p:
     expect(page.locator('.holiday-detail')).to_contain_text('வங்கிகளுக்கு மட்டும்')
     assert page.url.endswith('?date=2026-04-01')
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-    page.locator('.lang').click()
+    # Both print options must work offline, with no controls in the output.
+    page.goto(url + '?date=2027-05-15')
+    page.evaluate("window.print = () => window.printRequested = true")
+    for language, option, count, last in [
+        ('மாதத்தை அச்சிடு', 0, 32, '2027-06-15'),
+        ('Print month', 1, 31, '2027-05-31'),
+    ]:
+        page.evaluate("window.printRequested = false")
+        page.get_by_role('button', name=language).click()
+        page.locator('.print-options button').nth(option).click()
+        page.wait_for_function('window.printRequested')
+        page.emulate_media(media='print')
+        expect(page.locator('main')).to_be_hidden()
+        expect(page.locator('.paper-month')).to_be_visible()
+        cells = page.locator('.paper-grid [data-day]')
+        expect(cells).to_have_count(count)
+        expect(cells.last).to_have_attribute('data-day', last)
+        expect(page.locator('[data-day="2027-05-17"]')).to_contain_text(
+            'பக்ரீத்' if option == 0 else 'Bakrid')
+        pdf = page.pdf(format='A4', prefer_css_page_size=True)
+        assert len(re.findall(rb'/Type\s*/Page\b', pdf)) == 1
+        page.emulate_media(media='screen')
+        expect(page.locator('.paper-month')).to_be_hidden()
+        if option == 0:
+            page.locator('.lang').click()
     page.context.set_offline(False)
     page.get_by_role('button', name='Subscribe', exact=True).click()
     expect(page.locator('.feed')).to_have_count(6)

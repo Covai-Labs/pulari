@@ -1,5 +1,5 @@
 import { Capacitor } from "@capacitor/core";
-import { useState, useMemo, useEffect, useRef, type ReactNode } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Flag,
@@ -16,7 +16,7 @@ import {
   ArrowUpFromLine as Moonrise,
   ArrowDownToLine as Moonset,
   CalendarDays,
-  X,
+  Printer,
   Search,
   Orbit,
   Eclipse,
@@ -54,6 +54,8 @@ import {
   type HolidayYear,
 } from "../packages/core/holidays";
 import { CopyButton } from "./CopyButton";
+import { PrintMonth } from "./PrintMonth";
+import { Modal } from "./Modal";
 import { Converter } from "./Converter";
 import { Moon } from "./Moon";
 import "@fontsource-variable/noto-sans-tamil";
@@ -92,40 +94,6 @@ function save(key: string, value: unknown) {
   } catch {
     /* Preferences are optional. */
   }
-}
-function Modal({
-  title,
-  close,
-  children,
-}: {
-  title: string;
-  close: () => void;
-  children: ReactNode;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    ref.current?.showModal();
-  }, []);
-  return (
-    <dialog
-      ref={ref}
-      aria-label={title}
-      onCancel={close}
-      onClick={(e) => {
-        if (e.target === ref.current) close();
-      }}
-    >
-      <section>
-        <div className="row">
-          <h2>{title}</h2>
-          <button aria-label="Close" onClick={close}>
-            <X />
-          </button>
-        </div>
-        {children}
-      </section>
-    </dialog>
-  );
 }
 function linkedDate() {
   const iso = new URLSearchParams(location.search).get("date");
@@ -181,6 +149,7 @@ function App() {
     | "info"
     | "holidays"
     | "feeds"
+    | "print"
     | "share"
     | "convert"
     | "jump"
@@ -527,6 +496,10 @@ function App() {
                 <CalendarDays />
                 {convertLabel}
               </button>
+              <button onClick={() => open("print")}>
+                <Printer />
+                {t("மாதத்தை அச்சிடு", "Print month")}
+              </button>
               <button onClick={() => open("share")}>
                 <Share2 />
                 {shareLabel}
@@ -661,6 +634,14 @@ function App() {
           <a href="https://www.geonames.org/">GeoNames · CC BY</a>
         </footer>
       </main>
+      <PrintMonth
+        key={date}
+        date={date}
+        ta={ta}
+        num={num}
+        choosing={panel === "print"}
+        close={close}
+      />
       {panel === "city" && (
         <Modal title={t("நகரத்தைத் தேர்வு செய்க", "Select a city")} close={close}>
           <div className="search">

@@ -110,3 +110,9 @@ cd android && ./gradlew assembleDebug
 ```
 
 Minimum supported version is Android 8.0 (API 26). No analytics, tracking or Google Play Services are included.
+
+## Print a month
+
+Select a date, then choose **Print month** (மாதத்தை அச்சிடு) below the calendar. Pick the Tamil month or the Gregorian month containing the selected date. Both layouts show the two calendars, published Tamil Nadu holidays and room for notes. The printout follows the current language and Tamil numeral settings.
+
+Use landscape A4 and choose a printer or **Save as PDF**. If your browser adds a URL or date around the page, turn off headers and footers in the print dialog. Printing works offline. In the Android app, the print button opens the system print service.
