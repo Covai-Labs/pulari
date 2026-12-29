@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect, useRef, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  Share2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -20,6 +21,7 @@ import {
   Globe2,
 } from "lucide-react";
 import {
+  isSupportedDate,
   type City,
   type NumeralStyle,
   chennai,
@@ -41,6 +43,7 @@ import {
   type EventType,
   type SkyEvent,
 } from "../packages/core/sky";
+import { CopyButton } from "./CopyButton";
 import { Converter } from "./Converter";
 import { Moon } from "./Moon";
 import "@fontsource-variable/noto-sans-tamil";
@@ -112,6 +115,10 @@ function Modal({
     </dialog>
   );
 }
+function linkedDate() {
+  const iso = new URLSearchParams(location.search).get("date");
+  return iso && isSupportedDate(iso) ? iso : null;
+}
 function App() {
   const [ta, language] = useState(() => saved("ta", true));
   const [trad, setTrad] = useState(() => saved("trad", false));
@@ -138,14 +145,26 @@ function App() {
     return () => clearInterval(id);
   }, []);
   const today = dateAt(now, zone);
-  const [picked, pick] = useState<string | null>(null);
+  const [picked, setPicked] = useState(linkedDate);
+  useEffect(() => {
+    const restore = () => setPicked(linkedDate());
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
+  function pick(iso: string | null) {
+    const url = new URL(location.href);
+    if (iso) url.searchParams.set("date", iso);
+    else url.searchParams.delete("date");
+    if (url.href !== location.href) history.pushState(null, "", url);
+    setPicked(iso);
+  }
   const date = picked ?? today;
   const m = indexOfMonth(date),
     first = months[m][0],
     after = months[m + 1][0],
     end = shift(after, -1);
   const [panel, open] = useState<
-    "city" | "custom" | "info" | "convert" | "jump" | "year" | null
+    "city" | "custom" | "info" | "share" | "convert" | "jump" | "year" | null
   >(null);
   const close = () => open(null);
   const [query, search] = useState("");
@@ -243,6 +262,14 @@ function App() {
   const time = (d: Date | null) => clock(d, zone);
   const startOffset = new Date(first).getUTCDay(),
     count = daysIn(m);
+  const shareLabel = t("பகிர்", "Share date");
+  const dateLink = new URL("?date=" + date, location.href).href;
+  const dateText =
+    names[m % 12] +
+    " " +
+    num(tamilDay(date)) +
+    " · " +
+    fmt(date, { dateStyle: "full" });
   const convertLabel = t("தேதி மாற்றி", "Convert date");
   const todayLabel = t("இன்று", "Today");
   const hit = query.trim().toLowerCase();
@@ -457,6 +484,10 @@ function App() {
                 <CalendarDays />
                 {convertLabel}
               </button>
+              <button onClick={() => open("share")}>
+                <Share2 />
+                {shareLabel}
+              </button>
             </div>
           </section>
           <aside className="card" aria-live="polite">
@@ -656,6 +687,21 @@ function App() {
             </label>
             <button type="submit">{t("சேமி", "Save")}</button>
           </form>
+        </Modal>
+      )}
+      {panel === "share" && (
+        <Modal title={shareLabel} close={close}>
+          <p>{dateText}</p>
+          <CopyButton
+            text={dateLink}
+            ta={ta}
+            label={t("இணைப்பை நகலெடு", "Copy link")}
+          />
+          <CopyButton
+            text={dateText}
+            ta={ta}
+            label={t("தேதியை நகலெடு", "Copy date")}
+          />
         </Modal>
       )}
       {panel === "convert" && (
