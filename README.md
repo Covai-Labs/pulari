@@ -38,10 +38,12 @@ For offline checks, use `npm run build` and `npm run preview`. Only production b
 To regenerate data and run the browser smoke test on Linux, use a Python virtual environment with Chrome installed. Set CHROME to override the executable path. The [GeoNames city export](https://download.geonames.org/export/dump/cities15000.zip) changes regularly.
 
 ```sh
-python -m pip install pyswisseph==2.10.3.2 playwright==1.56.0
+python -m pip install pyswisseph==2.10.3.2 playwright==1.56.0 icalendar==7.3.3
 python scripts/months.py
 python scripts/cities.py cities15000.zip
 npm run build
+python -m unittest discover -s tests
+python tests/check_feeds.py
 python tests/browser.py
 ```
 
@@ -78,8 +80,17 @@ Select **Subscribe** below the grid. Paste a URL into your calendar app's subscr
 |---|---|
 | Daily dates | https://deadrat-in.github.io/pulari/feeds/dates.ics |
 | Month beginnings | https://deadrat-in.github.io/pulari/feeds/months.ics |
+| Tamil Nadu government holidays | https://deadrat-in.github.io/pulari/feeds/holidays.ics |
 | Full and new moons | https://deadrat-in.github.io/pulari/feeds/moon.ics |
 | Global eclipse peaks | https://deadrat-in.github.io/pulari/feeds/eclipses.ics |
 | Equinoxes and solstices | https://deadrat-in.github.io/pulari/feeds/seasons.ics |
 
-Each production build generates the previous, current and next three UTC calendar years under `dist/feeds`. Pages also rebuilds monthly. Tamil dates use all-day entries. Astronomical instants use UTC so subscribers see local times. Eclipse visibility depends on location. Feed downloads need a network connection.
+For dates, months and astronomy, each production build generates the previous, current and next three UTC calendar years under `dist/feeds`. Pages also rebuilds monthly. Tamil dates use all-day entries. Astronomical instants use UTC so subscribers see local times. Eclipse visibility depends on location. Feed downloads need a network connection.
+
+## Tamil Nadu holidays
+
+Orange corners mark entries in the annual state lists. Choose **TN holidays** to browse a year, open its Gazette PDF or jump to a day. The dates stay fixed when you switch cities. The app labels bank-only closures separately and excludes them from the public holiday subscription.
+
+Coverage follows the annual annexures for [2026, G.O. 708](https://www.stationeryprinting.tn.gov.in/extraordinary/2025/721_Ex_II_1_2025.pdf) and [2027, G.O. 613](https://www.stationeryprinting.tn.gov.in/extraordinary/2026/437_Ex_II_1_2026.pdf). District holidays, weekly closures and later amendments are outside these lists. Other years have no holiday data. To extend coverage, add the Gazette link and dated entries in `packages/core/holidays.ts`, then check the annual totals and feed tests against the new order.
+
+CI checks the production ICS files with an independent parser. After deployment, the workflow compares the published feeds with the tested build.

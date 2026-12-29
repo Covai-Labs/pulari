@@ -6,3 +6,4 @@ export * from "./sky";
 export function getDayDetails(iso: string, city: City = chennai) {
   return { date: iso, tamilDate: toTamilDate(iso), sky: sky(iso, city) };
 }
+export * from "./holidays";

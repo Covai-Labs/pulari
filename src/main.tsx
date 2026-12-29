@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect, useRef, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  Flag,
   Share2,
   ChevronDown,
   ChevronLeft,
@@ -44,6 +45,13 @@ import {
   type SkyEvent,
 } from "../packages/core/sky";
 import { feeds, feedIds } from "../packages/ical/catalog";
+import {
+  gazettes,
+  holidayYears,
+  holidays,
+  holidaysOn,
+  type HolidayYear,
+} from "../packages/core/holidays";
 import { CopyButton } from "./CopyButton";
 import { Converter } from "./Converter";
 import { Moon } from "./Moon";
@@ -168,6 +176,7 @@ function App() {
     | "city"
     | "custom"
     | "info"
+    | "holidays"
     | "feeds"
     | "share"
     | "convert"
@@ -271,6 +280,13 @@ function App() {
   const time = (d: Date | null) => clock(d, zone);
   const startOffset = new Date(first).getUTCDay(),
     count = daysIn(m);
+  const holidayLabel = t("தமிழ்நாடு விடுமுறைகள்", "TN holidays");
+  const [holidayYear, setHolidayYear] = useState<HolidayYear>(holidayYears[0]);
+  const holidayText = (iso: string) =>
+    holidaysOn(iso)
+      .map((h) => h.names[ta ? 0 : 1])
+      .join(" · ");
+  const selectedHoliday = holidayText(date);
   const feedLabel = t("நாட்காட்டி சந்தா", "Subscribe");
   const shareLabel = t("பகிர்", "Share date");
   const dateLink = new URL("?date=" + date, location.href).href;
@@ -444,16 +460,28 @@ function App() {
                     iso = shift(first, n - 1),
                     outside = n < 1 || n > count;
                   if (outside) return <div key={i} className="empty" />;
+                  const holiday = holidayText(iso);
                   const markers = list.filter((e) => e.date === iso);
                   return (
                     <button
                       key={iso}
-                      aria-label={names[m % 12] + " " + n + ", " + iso}
+                      aria-label={
+                        names[m % 12] +
+                        " " +
+                        n +
+                        ", " +
+                        iso +
+                        (holiday ? ", " + holiday : "")
+                      }
+                      title={holiday || undefined}
                       aria-pressed={date === iso}
                       aria-current={today === iso ? "date" : undefined}
                       className="cell"
                       onClick={() => pick(iso)}
                     >
+                      {holiday && (
+                        <i className="holiday-mark" aria-hidden="true" />
+                      )}
                       <b>{num(n)}</b>
                       <small>
                         {iso.endsWith("01")
@@ -498,6 +526,18 @@ function App() {
                 <Share2 />
                 {shareLabel}
               </button>
+              <button
+                onClick={() => {
+                  setHolidayYear(
+                    holidayYears.find((y) => y === year) ??
+                      holidayYears[holidayYears.length - 1],
+                  );
+                  open("holidays");
+                }}
+              >
+                <Flag />
+                {holidayLabel}
+              </button>
               <button onClick={() => open("feeds")}>
                 <Globe2 />
                 {feedLabel}
@@ -516,6 +556,14 @@ function App() {
                 {fmt(date, { day: "numeric", month: "long", year: "numeric" })}
               </span>
             </div>
+            {selectedHoliday && (
+              <div className="holiday-detail">
+                <Flag size={16} />
+                <span>
+                  {t("தமிழ்நாடு", "Tamil Nadu")} · {selectedHoliday}
+                </span>
+              </div>
+            )}
             <div className="details">
               <div className="row place">
                 <b>
@@ -703,6 +751,52 @@ function App() {
           </form>
         </Modal>
       )}
+      {panel === "holidays" && (
+        <Modal title={holidayLabel} close={close}>
+          <label>
+            {t("ஆண்டு", "Year")}
+            <select
+              value={holidayYear}
+              onChange={(e) => setHolidayYear(e.target.value as HolidayYear)}
+            >
+              {holidayYears.map((y) => (
+                <option key={y}>{y}</option>
+              ))}
+            </select>
+          </label>
+          <p>
+            {t(
+              "ஆண்டு அரசிதழில் உள்ள நாட்கள் மட்டும். உள்ளூர் விடுமுறைகளும் பின்னர் வரும் மாற்றங்களும் இதில் இல்லாமல் இருக்கலாம்.",
+              "Annual orders only. Local holidays and later changes may be missing.",
+            )}{" "}
+            <a href={gazettes[holidayYear]} target="_blank" rel="noreferrer">
+              {t("அரசிதழ்", "Gazette")} (PDF)
+            </a>
+          </p>
+          <div className="holiday-list">
+            {holidays
+              .filter((h) => h.year === holidayYear)
+              .map((h) => (
+                <button
+                  key={h.id}
+                  onClick={() => {
+                    pick(h.date);
+                    close();
+                  }}
+                >
+                  <time dateTime={h.date}>
+                    {fmt(h.date, {
+                      day: "numeric",
+                      month: "short",
+                      weekday: "short",
+                    })}
+                  </time>
+                  <span>{h.names[ta ? 0 : 1]}</span>
+                </button>
+              ))}
+          </div>
+        </Modal>
+      )}
       {panel === "feeds" && (
         <Modal title={feedLabel} close={close}>
           <p>
@@ -723,6 +817,15 @@ function App() {
             return (
               <div className="feed" key={id}>
                 <b>{name}</b>
+                {id === "holidays" && (
+                  <small>
+                    {holidayYears.join(", ")} ·{" "}
+                    {t(
+                      "வங்கிகளுக்கு மட்டும் உள்ள நாட்கள் நீங்கலாக",
+                      "Excludes bank-only dates",
+                    )}
+                  </small>
+                )}
                 <CopyButton
                   label={t("இணைப்பை நகலெடு", "Copy URL")}
                   text={link}
