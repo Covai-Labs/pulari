@@ -107,5 +107,19 @@ with sync_playwright() as p:
         link.click()
     assert pending.value.path().read_bytes().startswith(b'BEGIN:VCALENDAR\r\n')
     assert not errors, errors
+    # Exercise the native branch with an isolated origin storage context.
+    shell = browser.new_page()
+    shell.add_init_script("window.androidBridge = {}")
+    shell.goto(url + '?date=2027-01-15')
+    shell.get_by_text('English', exact=True).click()
+    expect(shell.locator('footer')).to_contain_text('Offline ready')
+    assert not shell.evaluate('navigator.serviceWorker.getRegistrations().then(r => r.length)')
+    shell.get_by_role('button', name='Subscribe', exact=True).click()
+    feed = shell.locator('.feed a').first
+    expect(feed).to_have_attribute('href', 'https://pulari.covai.org/feeds/dates.ics')
+    assert feed.get_attribute('download') is None
+    shell.keyboard.press('Escape')
+    shell.get_by_role('button', name='TN holidays').click()
+    assert shell.locator('dialog a').get_attribute('target') is None
     browser.close()
 print('Passed browser and offline checks')

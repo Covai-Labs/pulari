@@ -774,7 +774,11 @@ function App() {
               "ஆண்டு அரசிதழில் உள்ள நாட்கள் மட்டும். உள்ளூர் விடுமுறைகளும் பின்னர் வரும் மாற்றங்களும் இதில் இல்லாமல் இருக்கலாம்.",
               "Annual orders only. Local holidays and later changes may be missing.",
             )}{" "}
-            <a href={gazettes[holidayYear]} target="_blank" rel="noreferrer">
+            <a
+              href={gazettes[holidayYear]}
+              target={isNative ? undefined : "_blank"}
+              rel="noreferrer"
+            >
               {t("அரசிதழ்", "Gazette")} (PDF)
             </a>
           </p>
@@ -839,7 +843,7 @@ function App() {
                   text={link}
                   ta={ta}
                 />
-                <a href={link} download={id + ".ics"}>
+                <a href={link} download={isNative ? undefined : id + ".ics"}>
                   {t("பதிவிறக்கு", "Download")} .ics
                 </a>
               </div>
