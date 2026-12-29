@@ -279,7 +279,7 @@ export function PrintCalendar({
       {failed && !choosing && (
         <p role="alert">{t("அச்சிட முடியவில்லை.", "Printing is unavailable.")}</p>
       )}
-      {!choosing && periods.length > 0 && (
+      {ready && periods.length > 0 && (
         <CalendarPaper
           {...{
             periods,

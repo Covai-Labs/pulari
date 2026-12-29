@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
+let lastOpener: HTMLElement | null = null;
 export function Modal({
   title,
   close,
@@ -13,7 +14,9 @@ export function Modal({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
+    const active = document.activeElement as HTMLElement | null;
+    if (active && active !== document.body) lastOpener = active;
+    const opener = lastOpener;
     ref.current?.showModal();
     return () => {
       if (opener?.isConnected) {

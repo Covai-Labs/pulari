@@ -816,17 +816,25 @@ function App() {
                   )}
                 </p>
                 <div className="city-suggestions">
-                  {["சென்னை", "கோயம்புத்தூர்", "மதுரை", "சிங்கப்பூர்", "லண்டன்", "யாழ்ப்பாணம்"].map(
-                    (name) => (
+                  {[
+                    "Chennai",
+                    "Coimbatore",
+                    "Madurai",
+                    "Singapore",
+                    "London",
+                    "Jaffna",
+                  ].map((name) => {
+                    const label = ta ? (localNames[name] ?? name) : name;
+                    return (
                       <button
                         key={name}
                         type="button"
-                        onClick={() => search(name)}
+                        onClick={() => search(label)}
                       >
-                        {name}
+                        {label}
                       </button>
-                    ),
-                  )}
+                    );
+                  })}
                 </div>
               </div>
             ) : null}
