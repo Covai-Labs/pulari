@@ -6,7 +6,7 @@
   "license": "AGPL-3.0-only",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && node scripts/offline.mjs",
+    "build": "tsc --noEmit && vite build && node scripts/offline.mjs && tsx scripts/feeds.ts",
     "preview": "vite preview",
     "test": "tsx --test tests/*.test.ts",
     "validate": "tsx scripts/validate-history.ts --check",

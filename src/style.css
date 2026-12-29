@@ -748,3 +748,18 @@ button.primary:hover:not(:disabled) {
   margin-top: 8px;
   font: inherit;
 }
+.feed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  font-size: 14px;
+}
+.feed b {
+  width: 100%;
+}
+.feed .copy {
+  max-width: 100%;
+}

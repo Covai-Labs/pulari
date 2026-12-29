@@ -69,3 +69,17 @@ Conversions throw RangeError for invalid or out-of-range dates. Recurrence skips
 Use **Convert date** below the grid to edit either calendar offline. For January 2027, choose the Chithirai year 2026–2027. Select **Show in calendar** to inspect that day.
 
 **Share date** copies either the displayed dates or a link such as `?date=2027-01-15`. Links contain only the Gregorian date. Each reader keeps their own language and city. Invalid dates fall back to today.
+
+## Calendar subscriptions
+
+Select **Subscribe** below the grid. Paste a URL into your calendar app's subscription field for automatic updates, or download a one-time snapshot. The bilingual calendars are public, location-independent and transparent to free/busy scheduling.
+
+| Feed | URL |
+|---|---|
+| Daily dates | https://deadrat-in.github.io/pulari/feeds/dates.ics |
+| Month beginnings | https://deadrat-in.github.io/pulari/feeds/months.ics |
+| Full and new moons | https://deadrat-in.github.io/pulari/feeds/moon.ics |
+| Global eclipse peaks | https://deadrat-in.github.io/pulari/feeds/eclipses.ics |
+| Equinoxes and solstices | https://deadrat-in.github.io/pulari/feeds/seasons.ics |
+
+Each production build generates the previous, current and next three UTC calendar years under `dist/feeds`. Pages also rebuilds monthly. Tamil dates use all-day entries. Astronomical instants use UTC so subscribers see local times. Eclipse visibility depends on location. Feed downloads need a network connection.

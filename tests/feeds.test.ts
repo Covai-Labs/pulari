@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { generateFeeds } from "../packages/ical";
+
+test("subscriptions cover five civil years with unique IDs and folded Tamil text", () => {
+  const data = generateFeeds(new Date("2026-12-29T00:00:00Z"));
+  const ids = new Set<string>();
+  assert.equal(data.size, 5);
+  for (const [name, ics] of data) {
+    assert.ok(ics.endsWith("END:VCALENDAR\r\n"));
+    for (const line of ics.split("\r\n"))
+      assert.ok(Buffer.byteLength(line) <= 75);
+    const keys = ics.match(/^UID:.+$/gm) ?? [];
+    for (const key of keys) {
+      assert.ok(!ids.has(key));
+      ids.add(key);
+    }
+    assert.ok(keys.length > 0);
+    if (name === "dates" || name === "months") {
+      assert.equal(keys.length, name === "dates" ? 1826 : 60);
+      assert.ok(
+        ics.includes(
+          "DTSTART;VALUE=DATE:20270115\r\nDTEND;VALUE=DATE:20270116\r\nSUMMARY:தை 1 · Thai 1",
+        ),
+      );
+    } else {
+      assert.equal(ics.match(/^DTSTART:\d{8}T\d{6}Z$/gm)?.length, keys.length);
+    }
+  }
+  assert.match(
+    data.get("eclipses")!.replaceAll("\r\n ", ""),
+    /Solar eclipse \(global peak\)/,
+  );
+});

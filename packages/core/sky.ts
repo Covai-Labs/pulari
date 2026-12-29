@@ -93,7 +93,12 @@ export type SkyEvent = {
   date: string;
   local?: boolean;
 };
-export function events(from: string, to: string, [, , lat, lon, zone]: City) {
+export function events(
+  from: string,
+  to: string,
+  [, , lat, lon, zone]: City,
+  eclipseMode: "local" | "global" = "local",
+) {
   const obs = new Observer(lat, lon, 0);
   const start = midnight(from, zone),
     end = midnight(to, zone);
@@ -121,7 +126,13 @@ export function events(from: string, to: string, [, , lat, lon, zone]: City) {
     e.peak.date < end;
     e = NextLunarEclipse(e.peak)
   ) {
-    add("lunar", e.peak.date, altitude(Body.Moon, e.peak.date, obs) > 0);
+    add(
+      "lunar",
+      e.peak.date,
+      eclipseMode === "global"
+        ? undefined
+        : altitude(Body.Moon, e.peak.date, obs) > 0,
+    );
   }
   // Local maximum can fall on a different civil day from the global maximum.
   for (
@@ -129,6 +140,10 @@ export function events(from: string, to: string, [, , lat, lon, zone]: City) {
     +e.peak.date < +end + dayMs;
     e = NextGlobalSolarEclipse(e.peak)
   ) {
+    if (eclipseMode === "global") {
+      add("solar", e.peak.date);
+      continue;
+    }
     const candidate = SearchLocalSolarEclipse(
       new Date(+e.peak.date - dayMs),
       obs,
