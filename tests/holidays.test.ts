@@ -6,6 +6,7 @@ import {
   holidayYears,
   holidaysOn,
   isSupportedDate,
+  nextHolidaysAfter,
 } from "../packages/core";
 
 test("annual Gazette lists preserve all entries and their scope", () => {
@@ -36,4 +37,17 @@ test("coincident holidays and official dates independent of astronomy", () => {
   assert.equal(holidaysOn("2026-01-15")[0].id, "pongal");
   assert.equal(holidaysOn("2027-10-28")[0].id, "deepavali");
   assert.deepEqual(holidaysOn("1899-01-01"), []);
+});
+test("nextHolidaysAfter respects supported years and keeps coincident entries", () => {
+  assert.deepEqual(nextHolidaysAfter("2025-01-15"), []);
+  assert.deepEqual(nextHolidaysAfter("2028-01-15"), []);
+  assert.deepEqual(
+    nextHolidaysAfter("2026-12-29").map((h) => h.date),
+    ["2027-01-01"],
+  );
+  assert.deepEqual(
+    nextHolidaysAfter("2027-08-14").map((h) => h.id),
+    ["independence", "milad"],
+  );
+  assert.deepEqual(nextHolidaysAfter("2027-12-25"), []);
 });

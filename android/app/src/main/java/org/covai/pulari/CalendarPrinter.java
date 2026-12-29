@@ -18,8 +18,10 @@ public class CalendarPrinter extends Plugin {
                 return;
             }
             String title = call.getString("title", "Pulari");
+            PrintAttributes.MediaSize size = call.getBoolean("a3", false)
+                ? PrintAttributes.MediaSize.ISO_A3 : PrintAttributes.MediaSize.ISO_A4;
             PrintAttributes attributes = new PrintAttributes.Builder()
-                .setMediaSize(PrintAttributes.MediaSize.ISO_A4.asLandscape())
+                .setMediaSize(call.getBoolean("portrait", false) ? size.asPortrait() : size.asLandscape())
                 .build();
             try {
                 manager.print(title, getBridge().getWebView().createPrintDocumentAdapter(title), attributes);

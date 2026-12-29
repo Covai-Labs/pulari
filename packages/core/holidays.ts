@@ -107,3 +107,9 @@ export const holidays = holidayYears.flatMap((year) =>
 export function holidaysOn(iso: string) {
   return holidays.filter((h) => h.date === iso);
 }
+export function nextHolidaysAfter(iso: string) {
+  const year = iso.slice(0, 4) as HolidayYear;
+  if (!holidayYears.includes(year)) return [];
+  const next = holidays.find((h) => h.date > iso);
+  return next ? holidays.filter((h) => h.date === next.date) : [];
+}

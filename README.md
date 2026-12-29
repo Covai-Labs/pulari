@@ -111,8 +111,15 @@ cd android && ./gradlew assembleDebug
 
 Minimum supported version is Android 8.0 (API 26). No analytics, tracking or Google Play Services are included.
 
-## Print a month
+## Print a calendar
 
-Select a date, then choose **Print month** (மாதத்தை அச்சிடு) below the calendar. Pick the Tamil month or the Gregorian month containing the selected date. Both layouts show the two calendars, published Tamil Nadu holidays and room for notes. The printout follows the current language and Tamil numeral settings.
+Choose **Print calendar** (நாட்காட்டியை அச்சிடு) below the calendar. The large number is always the Tamil day. The smaller date underneath is the Gregorian reference. Select Tamil or Gregorian to set where each page starts.
 
-Use landscape A4 and choose a printer or **Save as PDF**. If your browser adds a URL or date around the page, turn off headers and footers in the print dialog. Printing works offline. In the Android app, the print button opens the system print service.
+- **Selected month** prints the month containing the selected date.
+- **Full year** prints 12 sheets. Under Tamil, 2027–2028 runs from Chithirai through Panguni, 14 April 2027 to 13 April 2028.
+- **Year on one page** uses compact grids with underlined holidays.
+- **Custom dates** includes both endpoints and splits at month boundaries.
+
+Choose Tamil, English or bilingual labels, A4 or A3, portrait or landscape. The app’s Tamil numeral preference carries over. Optional settings include monochrome, 10 mm extra space for top binding, moon quarters for the selected city and Tamil Nadu holidays (2026 and 2027 only).
+
+Printing works offline. Match the paper size and orientation in the system print dialog, turn off browser headers and footers, then print or save as PDF.
