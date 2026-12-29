@@ -204,8 +204,8 @@ h1 {
   color: #65748a;
   font-size: 13px;
 }
-.cell:nth-child(7n + 1) b,
-.week span:first-child {
+.cell.sun b,
+.week span.sun {
   color: #b34d37;
 }
 .cell[aria-current] {
@@ -862,34 +862,6 @@ dialog label.pref-row select {
 }
 .next-holiday svg {
   color: #c85c28;
-}
-.holiday-gap {
-  background: #fff5e6;
-  border: 1px solid #f0cfa0;
-  border-radius: 10px;
-  padding: 10px 12px;
-  margin-top: 12px;
-  font-size: 13px;
-  color: #763716;
-}
-.holiday-gap p {
-  margin: 0 0 8px;
-}
-.holiday-year-chips {
-  display: flex;
-  gap: 8px;
-}
-.holiday-year-chips button {
-  border: 1px solid #d9b078;
-  background: white;
-  padding: 6px 14px;
-  font-size: 13px;
-  font-weight: 600;
-}
-.holiday-year-chips button.active {
-  background: var(--blue);
-  border-color: var(--blue);
-  color: white;
 }
 .converter label {
   flex-wrap: wrap;

@@ -121,6 +121,10 @@ function App() {
       ? "traditional"
       : "positional",
   );
+  const [weekStart, setWeekStart] = useState(() => {
+    const v = saved<number>("weekStart", 1);
+    return Number.isInteger(v) && v >= 0 && v <= 6 ? v : 1;
+  });
   const showTrad = ta && trad;
   const num = (n: number) => (showTrad ? tamilNumber(n, numeralStyle) : n);
   const sym = (char: string, title: string) =>
@@ -230,6 +234,9 @@ function App() {
   useEffect(() => {
     save("numeralStyle", numeralStyle);
   }, [numeralStyle]);
+  useEffect(() => {
+    save("weekStart", weekStart);
+  }, [weekStart]);
   function choose(c: City) {
     setCity(c);
     save("city", c);
@@ -293,7 +300,7 @@ function App() {
     (e) => e.date === date && quarters[e.type] !== undefined,
   );
   const time = (d: Date | null) => clock(d, zone);
-  const startOffset = new Date(first).getUTCDay(),
+  const startOffset = (new Date(first).getUTCDay() - weekStart + 7) % 7,
     count = daysIn(m);
   const holidayLabel = t("தமிழ்நாடு விடுமுறைகள்", "TN holidays");
   const [holidayYear, setHolidayYear] = useState<HolidayYear>(holidayYears[0]);
@@ -512,11 +519,20 @@ function App() {
               </div>
             </div>
             <div className="week">
-              {t("ஞாயி திங் செவ் புத வியா வெள் சனி", "Sun Mon Tue Wed Thu Fri Sat")
-                .split(" ")
-                .map((w) => (
-                  <span key={w}>{w}</span>
-                ))}
+              {(() => {
+                const days = t(
+                  "ஞாயி திங் செவ் புத வியா வெள் சனி",
+                  "Sun Mon Tue Wed Thu Fri Sat",
+                ).split(" ");
+                return Array.from({ length: 7 }, (_, i) => {
+                  const d = (weekStart + i) % 7;
+                  return (
+                    <span key={d} className={d === 0 ? "sun" : undefined}>
+                      {days[d]}
+                    </span>
+                  );
+                });
+              })()}
             </div>
             <div
               className="grid"
@@ -556,7 +572,9 @@ function App() {
                       title={holiday || undefined}
                       aria-pressed={date === iso}
                       aria-current={today === iso ? "date" : undefined}
-                      className="cell"
+                      className={
+                        "cell" + (new Date(iso).getUTCDay() === 0 ? " sun" : "")
+                      }
                       onClick={() => pick(iso)}
                       onKeyDown={(e) => {
                         if (e.key === "ArrowLeft") {
@@ -805,6 +823,7 @@ function App() {
         date={date}
         ta={ta}
         num={num}
+        weekStart={weekStart}
         choosing={panel === "print"}
         close={close}
         reopen={() => open("print")}
@@ -895,6 +914,24 @@ function App() {
               >
                 <option value="ta">தமிழ்</option>
                 <option value="en">English</option>
+              </select>
+            </label>
+            <label className="pref-row">
+              {t("வாரம் தொடங்கும் நாள்", "Week starts on")}
+              <select
+                value={weekStart}
+                onChange={(e) => setWeekStart(Number(e.target.value))}
+              >
+                {t(
+                  "ஞாயிறு திங்கள் செவ்வாய் புதன் வியாழன் வெள்ளி சனி",
+                  "Sunday Monday Tuesday Wednesday Thursday Friday Saturday",
+                )
+                  .split(" ")
+                  .map((label, i) => (
+                    <option key={i} value={i}>
+                      {label}
+                    </option>
+                  ))}
               </select>
             </label>
             <label className="toggle">
@@ -1019,27 +1056,6 @@ function App() {
       )}
       {panel === "holidays" && (
         <Modal title={holidayLabel} close={close} closeLabel={closeLabel}>
-          {!yearHasHolidayData && (
-            <div className="holiday-gap" role="status">
-              <p>
-                {t(
-                  `${year} ஆம் ஆண்டிற்கான விடுமுறைத் தரவு இல்லை. கிடைக்கும் ஆண்டுகள்:`,
-                  `Holiday data for ${year} is unavailable. Available years:`,
-                )}
-              </p>
-              <div className="holiday-year-chips">
-                {holidayYears.map((y) => (
-                  <button
-                    key={y}
-                    className={y === holidayYear ? "active" : undefined}
-                    onClick={() => setHolidayYear(y)}
-                  >
-                    {y}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
           <label>
             {t("ஆண்டு", "Year")}
             <select
