@@ -28,6 +28,7 @@ self.addEventListener("activate", (e) =>
 self.addEventListener("fetch", (e) => {
   if (
     e.request.method !== "GET" ||
+    new URL(e.request.url).pathname.endsWith(".ics") ||
     !e.request.url.startsWith(self.registration.scope)
   )
     return;

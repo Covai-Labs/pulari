@@ -43,6 +43,7 @@ import {
   type EventType,
   type SkyEvent,
 } from "../packages/core/sky";
+import { feeds, feedIds } from "../packages/ical/catalog";
 import { CopyButton } from "./CopyButton";
 import { Converter } from "./Converter";
 import { Moon } from "./Moon";
@@ -164,7 +165,15 @@ function App() {
     after = months[m + 1][0],
     end = shift(after, -1);
   const [panel, open] = useState<
-    "city" | "custom" | "info" | "share" | "convert" | "jump" | "year" | null
+    | "city"
+    | "custom"
+    | "info"
+    | "feeds"
+    | "share"
+    | "convert"
+    | "jump"
+    | "year"
+    | null
   >(null);
   const close = () => open(null);
   const [query, search] = useState("");
@@ -262,6 +271,7 @@ function App() {
   const time = (d: Date | null) => clock(d, zone);
   const startOffset = new Date(first).getUTCDay(),
     count = daysIn(m);
+  const feedLabel = t("நாட்காட்டி சந்தா", "Subscribe");
   const shareLabel = t("பகிர்", "Share date");
   const dateLink = new URL("?date=" + date, location.href).href;
   const dateText =
@@ -488,6 +498,10 @@ function App() {
                 <Share2 />
                 {shareLabel}
               </button>
+              <button onClick={() => open("feeds")}>
+                <Globe2 />
+                {feedLabel}
+              </button>
             </div>
           </section>
           <aside className="card" aria-live="polite">
@@ -687,6 +701,39 @@ function App() {
             </label>
             <button type="submit">{t("சேமி", "Save")}</button>
           </form>
+        </Modal>
+      )}
+      {panel === "feeds" && (
+        <Modal title={feedLabel} close={close}>
+          <p>
+            {t(
+              "தானாகப் புதுப்பிக்க, இணைப்பை நகலெடுத்து உங்கள் நாட்காட்டியில் சந்தா சேர்க்கவும். பதிவிறக்கிய கோப்பு தானாகப் புதுப்பிக்கப்படாது.",
+              "Copy a URL and subscribe in your calendar app for updates. Download an ICS file for a one-time import.",
+            )}
+          </p>
+          <p>
+            {t(
+              "கிரகணங்கள் உலக உச்ச நேரத்தில் காட்டப்படும். உங்கள் பகுதியில் தெரியாமல் இருக்கலாம்.",
+              "Eclipses use global peak times and may not be visible locally.",
+            )}
+          </p>
+          {feedIds.map((id) => {
+            const link = new URL("./feeds/" + id + ".ics", location.href).href;
+            const name = feeds[id][ta ? 0 : 1];
+            return (
+              <div className="feed" key={id}>
+                <b>{name}</b>
+                <CopyButton
+                  label={t("இணைப்பை நகலெடு", "Copy URL")}
+                  text={link}
+                  ta={ta}
+                />
+                <a href={link} download={id + ".ics"}>
+                  {t("பதிவிறக்கு", "Download")} .ics
+                </a>
+              </div>
+            );
+          })}
         </Modal>
       )}
       {panel === "share" && (

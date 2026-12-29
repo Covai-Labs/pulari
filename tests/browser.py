@@ -82,6 +82,14 @@ with sync_playwright() as p:
     expect(page.locator('.art')).to_contain_text('16 January 2027')
     page.goto(url + '?date=2027-02-30')
     expect(page.locator('[aria-current="date"]')).to_be_visible()
+    page.context.set_offline(False)
+    page.get_by_role('button', name='Subscribe', exact=True).click()
+    expect(page.locator('.feed')).to_have_count(5)
+    link = page.locator('.feed a').first
+    expect(link).to_have_attribute('href', url + 'feeds/dates.ics')
+    with page.expect_download() as pending:
+        link.click()
+    assert pending.value.path().read_bytes().startswith(b'BEGIN:VCALENDAR\r\n')
     assert not errors, errors
     browser.close()
 print('Passed browser and offline checks')
