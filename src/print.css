@@ -244,7 +244,9 @@
   .paper-foot {
     display: flex;
     align-items: end;
-    height: 5cqh;
+    min-height: 5cqh;
+    flex: none;
+    padding-top: 1.8mm;
     gap: 3mm;
     color: var(--soft);
     font-size: 1.1cqw;
@@ -297,6 +299,7 @@
   }
   .overview .sheet > .paper-heading strong {
     font-size: 2.8cqw;
+    text-wrap: balance;
   }
   .overview .dawn {
     width: 38%;
@@ -345,7 +348,7 @@
     color: var(--soft);
   }
   .overview .paper-foot {
-    height: 3cqh;
+    min-height: 3cqh;
   }
 
   .paper-grid b.tamil-number {
@@ -373,6 +376,19 @@
     object-fit: cover;
     flex: none;
   }
+  .year-paintings {
+    display: grid;
+    grid-template: repeat(2, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr));
+    width: 46%;
+    height: 94%;
+    gap: 0.5mm;
+  }
+  .year-paintings img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .mono .year-paintings img,
   .mono .print-art {
     filter: grayscale(1);
   }

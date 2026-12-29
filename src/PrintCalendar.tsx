@@ -47,9 +47,9 @@ export function PrintCalendar({
   const [language, setLanguage] = useState("auto");
   const [a3, setA3] = useState(false);
   const [style, setStyle] = useState<"classic" | "illustrated" | "minimal">(
-    "classic",
+    "illustrated",
   );
-  const [portrait, setPortrait] = useState(false);
+  const [portrait, setPortrait] = useState(true);
   const [options, setOptions] = useState({
     holidays: true,
     lunar: false,
@@ -62,6 +62,17 @@ export function PrintCalendar({
     () => printPlan(scope, greg, date, year, range),
     [scope, greg, date, year, range],
   );
+  // The browser can print without opening our dialog. Keep one sheet ready
+  // without mounting a potentially large custom range while it is edited.
+  const submitted = ready && !choosing && periods.length > 0;
+  const currentMonth = useMemo(
+    () =>
+      printPlan("month", false, date, yearOf(date, false), {
+        first: date,
+        end: date,
+      }),
+    [date],
+  );
   const overview = scope === "overview";
   const annual = overview || scope === "year";
   const pages = overview ? 1 : periods.length;
@@ -70,7 +81,7 @@ export function PrintCalendar({
   const lang = language === "auto" ? t("ta", "en") : language;
   const moons = useMemo(() => {
     const map = new Map<string, number>();
-    if (!choosing && ready && options.lunar && periods.length) {
+    if (submitted && options.lunar) {
       for (const e of events(
         periods[0].first,
         shift(periods.at(-1)!.end, 1),
@@ -81,7 +92,7 @@ export function PrintCalendar({
       }
     }
     return map;
-  }, [periods, ready, choosing, options.lunar, city]);
+  }, [periods, submitted, options.lunar, city]);
   async function print() {
     flushSync(() => {
       setReady(true);
@@ -159,6 +170,7 @@ export function PrintCalendar({
                 onChange={(e) => {
                   setStyle(e.target.value as typeof style);
                   if (e.target.value === "illustrated") setPortrait(true);
+                  if (e.target.value === "classic") setPortrait(false);
                 }}
               >
                 <option value="classic">{t("வழக்கமான", "Classic")}</option>
@@ -300,7 +312,7 @@ export function PrintCalendar({
       {failed && !choosing && (
         <p role="alert">{t("அச்சிட முடியவில்லை.", "Printing is unavailable.")}</p>
       )}
-      {ready && periods.length > 0 && (
+      {submitted ? (
         <CalendarPaper
           {...{
             periods,
@@ -314,6 +326,21 @@ export function PrintCalendar({
             style,
             ...options,
           }}
+        />
+      ) : (
+        <CalendarPaper
+          periods={currentMonth}
+          overview={false}
+          greg={false}
+          lang={t("ta", "en")}
+          num={num}
+          moons={moons}
+          holidays
+          mono={false}
+          binding={false}
+          portrait
+          a3={false}
+          style="illustrated"
         />
       )}
     </>

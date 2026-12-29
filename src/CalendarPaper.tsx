@@ -315,7 +315,24 @@ export function CalendarPaper({
                 </strong>
                 <span>{formatRange(group[0].first, group.at(-1)!.end)}</span>
               </div>
-              {style !== "minimal" && <Dawn />}
+              {style === "classic" && <Dawn />}
+              {style === "illustrated" && (
+                <div className="year-paintings">
+                  {group.map(({ first }) => {
+                    const image = artwork(indexOfMonth(first));
+                    return (
+                      image && (
+                        <img
+                          key={first}
+                          alt=""
+                          src={image.mobile}
+                          style={{ objectPosition: image.position }}
+                        />
+                      )
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
           <div className="paper-body">{group.map(grid)}</div>
