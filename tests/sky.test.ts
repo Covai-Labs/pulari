@@ -11,8 +11,8 @@ import {
   clock,
   chennai,
   midnight,
-} from "../src/calendar";
-import { sky, events } from "../src/sky";
+} from "../packages/core/calendar";
+import { sky, events } from "../packages/core/sky";
 
 test("all Tamil months are continuous including both endpoints", () => {
   assert.equal(last + 1, 201 * 12);

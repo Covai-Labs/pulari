@@ -1,7 +1,7 @@
 // Run with tsx and two saved USNO annual tables, 2026 then 2027.
 import { readFileSync } from "node:fs";
-import { sky } from "../src/sky";
-import { chennai, shift, clock } from "../src/calendar";
+import { sky } from "../packages/core/sky";
+import { chennai, shift, clock } from "../packages/core/calendar";
 const years = process.argv
   .slice(2)
   .map((path) => readFileSync(path, "utf8").split("\n"));

@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { dayMs, indexOfMonth, last, months, tamilDay } from "../src/calendar";
+import { dayMs, indexOfMonth, last, months, tamilDay } from "../packages/core/calendar";
 
 export const ENGINE_METHOD = "swisseph-2.10.03-moshier-lahiri-chennai-sunset";
 export const NEAR_SUNSET_SECONDS = 300;

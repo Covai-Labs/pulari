@@ -7,7 +7,7 @@ Items we have identified but cannot resolve automatically yet. Track progress he
 - **`gazette-2026-08-19` (2026 Aavani):**
   - The [19 August 2026 Tamil Nadu Gazette](https://www.stationeryprinting.tn.gov.in/gazette/2026/33_II_2_2026.pdf) prints **Aavani 2** (implying an 18 August start).
   - The [IMD 2026–27 regional calendar](https://packolkata.imd.gov.in/panchang/en/regional-calendars) and solar ingress (~07:59 IST on 17 August, well before sunset) give **Aavani 3**.
-  - **Needed:** Confirm whether the Gazette date was a printing/editorial convention difference or a typesetting error. No override is applied in `src/data/months.json`.
+  - **Needed:** Confirm whether the Gazette date was a printing/editorial convention difference or a typesetting error. No override is applied in `packages/core/data/months.json`.
 
 ## 2. Near-Sunset Boundaries to Verify (±300s, 1900–2100)
 
