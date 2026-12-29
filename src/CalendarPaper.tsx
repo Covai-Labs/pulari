@@ -25,6 +25,7 @@ type Props = {
   binding: boolean;
   portrait: boolean;
   a3: boolean;
+  lazy?: boolean;
 };
 
 function Dawn() {
@@ -69,6 +70,7 @@ export function CalendarPaper({
   binding,
   portrait,
   a3,
+  lazy,
 }: Props) {
   const label = (ta: string, en: string) =>
     lang === "en" ? en : lang === "ta" ? ta : ta + " · " + en;
@@ -179,6 +181,7 @@ export function CalendarPaper({
             alt=""
             className="print-art"
             src={art.print}
+            loading={lazy ? "lazy" : undefined}
             style={{ objectPosition: art.position }}
           />
         )}

@@ -103,7 +103,10 @@ export function PrintCalendar({
       await Promise.all(
         Array.from(
           document.querySelectorAll<HTMLImageElement>(".paper img"),
-          (img) => img.decode(),
+          (img) =>
+            img.decode().catch(() => {
+              img.hidden = true;
+            }),
         ),
       );
       await document.fonts.ready;
@@ -341,6 +344,7 @@ export function PrintCalendar({
           portrait
           a3={false}
           style="illustrated"
+          lazy
         />
       )}
     </>
