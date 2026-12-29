@@ -1,5 +1,5 @@
 import { Capacitor } from "@capacitor/core";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Flag,
@@ -24,6 +24,8 @@ import {
 } from "lucide-react";
 import {
   isSupportedDate,
+  minDate,
+  maxDate,
   type City,
   type NumeralStyle,
   chennai,
@@ -147,6 +149,7 @@ function App() {
     | "city"
     | "custom"
     | "info"
+    | "lang"
     | "holidays"
     | "feeds"
     | "print"
@@ -157,10 +160,13 @@ function App() {
     | null
   >(null);
   const close = () => open(null);
+  const closeLabel = t("மூடு", "Close");
   const [query, search] = useState("");
   const [cities, load] = useState<City[]>([]);
   const [failed, fail] = useState(false);
   const [offline, ready] = useState(false);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const nextHolidayRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (isNative) {
       ready(true);
@@ -172,12 +178,21 @@ function App() {
         .catch(() => {});
     }
   }, []);
+  function loadCities() {
+    fail(false);
+    fetch("./cities.json")
+      .then((r) => {
+        if (!r.ok) throw new Error("Failed to load cities");
+        return r.json();
+      })
+      .then((data) => {
+        load(data);
+        fail(false);
+      })
+      .catch(() => fail(true));
+  }
   useEffect(() => {
-    if (panel === "city" && !cities.length)
-      fetch("./cities.json")
-        .then((r) => r.json())
-        .then(load)
-        .catch(() => fail(true));
+    if (panel === "city" && !cities.length) loadCities();
   }, [panel]);
   useEffect(() => {
     document.documentElement.lang = t("ta", "en");
@@ -256,11 +271,49 @@ function App() {
     count = daysIn(m);
   const holidayLabel = t("தமிழ்நாடு விடுமுறைகள்", "TN holidays");
   const [holidayYear, setHolidayYear] = useState<HolidayYear>(holidayYears[0]);
-  const holidayText = (iso: string) =>
-    holidaysOn(iso)
-      .map((h) => h.names[ta ? 0 : 1])
-      .join(" · ");
-  const selectedHoliday = holidayText(date);
+  const selectedHolidays = holidaysOn(date);
+  const selectedHoliday = selectedHolidays
+    .map((h) => h.names[ta ? 0 : 1])
+    .join(" · ");
+  const selectedBankOnly =
+    selectedHolidays.length > 0 && selectedHolidays.every((h) => h.banksOnly);
+  const nextHoliday = useMemo(
+    () => holidays.find((h) => h.date > date) ?? null,
+    [date],
+  );
+  const yearHasHolidayData = holidayYears.includes(year as HolidayYear);
+  const openHolidays = () => {
+    const remainingInYear = holidays.some(
+      (h) => h.year === year && h.date >= date,
+    );
+    const targetYear =
+      (remainingInYear && (year as HolidayYear)) ||
+      nextHoliday?.year ||
+      (yearHasHolidayData
+        ? (year as HolidayYear)
+        : holidayYears[holidayYears.length - 1]);
+    setHolidayYear(targetYear);
+    open("holidays");
+  };
+  useEffect(() => {
+    if (panel === "holidays") {
+      requestAnimationFrame(() =>
+        nextHolidayRef.current?.scrollIntoView({ block: "center" }),
+      );
+    }
+  }, [panel, holidayYear]);
+  const shortTamilDate = (iso: string) =>
+    names[indexOfMonth(iso) % 12] + " " + num(tamilDay(iso));
+  const moveGridFocus = (target: string) => {
+    const clamped =
+      target < minDate ? minDate : target > maxDate ? maxDate : target;
+    pick(clamped);
+    requestAnimationFrame(() => {
+      gridRef.current
+        ?.querySelector<HTMLButtonElement>(`button[data-cell="${clamped}"]`)
+        ?.focus();
+    });
+  };
   const feedLabel = t("நாட்காட்டியில் சேர்", "Subscribe");
   const shareLabel = t("பகிர்", "Share date");
   const dateLink = new URL("?date=" + date, publicBase ?? location.href).href;
@@ -365,9 +418,24 @@ function App() {
               {display(city)}
               <ChevronDown size={15} />
             </button>
-            <button className="lang" onClick={() => language(!ta)}>
+            <button
+              className="lang"
+              onClick={() => language(!ta)}
+              aria-label={t("Switch to English", "தமிழிற்கு மாற்று")}
+            >
               <Globe2 />
               {t("English", "தமிழ்")}
+            </button>
+            <button
+              className="num-pref"
+              aria-label={t(
+                "மொழி மற்றும் எண் அமைப்புகள்",
+                "Language and numeral settings",
+              )}
+              title={t("எண் அமைப்புகள்", "Numeral settings")}
+              onClick={() => open("lang")}
+            >
+              {ta ? "௧௨" : "12"}
             </button>
             <button
               aria-label={t("தகவல்", "About")}
@@ -422,6 +490,7 @@ function App() {
             </div>
             <div
               className="grid"
+              ref={gridRef}
               style={{
                 gridTemplateRows:
                   "repeat(" + Math.ceil((startOffset + count) / 7) + ",1fr)",
@@ -434,11 +503,16 @@ function App() {
                     iso = shift(first, n - 1),
                     outside = n < 1 || n > count;
                   if (outside) return <div key={i} className="empty" />;
-                  const holiday = holidayText(iso);
+                  const hs = holidaysOn(iso);
+                  const hasPublic = hs.some((h) => !h.banksOnly);
+                  const bankOnly = hs.length > 0 && !hasPublic;
+                  const holiday = hs.map((h) => h.names[ta ? 0 : 1]).join(" · ");
                   const markers = list.filter((e) => e.date === iso);
                   return (
                     <button
                       key={iso}
+                      data-cell={iso}
+                      tabIndex={date === iso ? 0 : -1}
                       aria-label={
                         names[m % 12] +
                         " " +
@@ -452,9 +526,37 @@ function App() {
                       aria-current={today === iso ? "date" : undefined}
                       className="cell"
                       onClick={() => pick(iso)}
+                      onKeyDown={(e) => {
+                        if (e.key === "ArrowLeft") {
+                          e.preventDefault();
+                          moveGridFocus(shift(iso, -1));
+                        } else if (e.key === "ArrowRight") {
+                          e.preventDefault();
+                          moveGridFocus(shift(iso, 1));
+                        } else if (e.key === "ArrowUp") {
+                          e.preventDefault();
+                          moveGridFocus(shift(iso, -7));
+                        } else if (e.key === "ArrowDown") {
+                          e.preventDefault();
+                          moveGridFocus(shift(iso, 7));
+                        } else if (e.key === "Home") {
+                          e.preventDefault();
+                          moveGridFocus(first);
+                        } else if (e.key === "End") {
+                          e.preventDefault();
+                          moveGridFocus(end);
+                        }
+                      }}
                     >
-                      {holiday && (
-                        <i className="holiday-mark" aria-hidden="true" />
+                      {hs.length > 0 && (
+                        <i
+                          className={
+                            bankOnly
+                              ? "holiday-mark bank-only"
+                              : "holiday-mark"
+                          }
+                          aria-hidden="true"
+                        />
                       )}
                       <b>{num(n)}</b>
                       <small>
@@ -480,15 +582,40 @@ function App() {
                 },
               )}
             </div>
+            {selectedHoliday && (
+              <div
+                className={
+                  "holiday-detail" + (selectedBankOnly ? " bank-only" : "")
+                }
+              >
+                <Flag size={16} />
+                <span>
+                  {t("தமிழ்நாடு", "Tamil Nadu")} · {selectedHoliday}
+                </span>
+              </div>
+            )}
             <div className="legend">
               <b>{num(1)}</b>
               {sym("௳", "நாள் (௳)")}
               {t("தமிழ் தேதி", "Tamil date")}
               <span>{Number(first.slice(-2))}</span>
               {t("ஆங்கில தேதி", "Gregorian date")}
+              <i className="legend-dot" aria-hidden="true" />
+              {todayLabel}
+              <i className="legend-corner" aria-hidden="true" />
+              {t("விடுமுறை", "Holiday")}
+              <i className="legend-corner bank-only" aria-hidden="true" />
+              {t("வங்கி மட்டும்", "Banks only")}
               <button onClick={() => open("info")}>
                 <Info />
                 {t("கணக்கீடு", "Method")}
+              </button>
+            </div>
+            <div className="planning-row">
+              <button onClick={openHolidays}>
+                <Flag />
+                {holidayLabel}
+                <ChevronRight size={16} />
               </button>
             </div>
             <div className="tools">
@@ -498,23 +625,11 @@ function App() {
               </button>
               <button onClick={() => open("print")}>
                 <Printer />
-                {t("நாட்காட்டியை அச்சிடு", "Print calendar")}
+                {t("அச்சிடு", "Print")}
               </button>
               <button onClick={() => open("share")}>
                 <Share2 />
                 {shareLabel}
-              </button>
-              <button
-                onClick={() => {
-                  setHolidayYear(
-                    holidayYears.find((y) => y === year) ??
-                      holidayYears[holidayYears.length - 1],
-                  );
-                  open("holidays");
-                }}
-              >
-                <Flag />
-                {holidayLabel}
               </button>
               <button onClick={() => open("feeds")}>
                 <Globe2 />
@@ -534,13 +649,26 @@ function App() {
                 {fmt(date, { day: "numeric", month: "long", year: "numeric" })}
               </span>
             </div>
-            {selectedHoliday && (
-              <div className="holiday-detail">
+            {nextHoliday && (
+              <button
+                className="next-holiday"
+                onClick={() => pick(nextHoliday.date)}
+              >
                 <Flag size={16} />
-                <span>
-                  {t("தமிழ்நாடு", "Tamil Nadu")} · {selectedHoliday}
-                </span>
-              </div>
+                <div>
+                  <small>{t("அடுத்த விடுமுறை", "Next holiday")}</small>
+                  <b>{nextHoliday.names[ta ? 0 : 1]}</b>
+                  <span>
+                    {shortTamilDate(nextHoliday.date)} ·{" "}
+                    {fmt(nextHoliday.date, {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </span>
+                </div>
+                <ChevronRight size={16} />
+              </button>
             )}
             <div className="details">
               <div className="row place">
@@ -642,9 +770,14 @@ function App() {
         num={num}
         choosing={panel === "print"}
         close={close}
+        reopen={() => open("print")}
       />
       {panel === "city" && (
-        <Modal title={t("நகரத்தைத் தேர்வு செய்க", "Select a city")} close={close}>
+        <Modal
+          title={t("நகரத்தைத் தேர்வு செய்க", "Select a city")}
+          close={close}
+          closeLabel={closeLabel}
+        >
           <div className="search">
             <Search />
             <input
@@ -667,18 +800,110 @@ function App() {
                 </small>
               </button>
             ))}
-            {failed
-              ? t("நகரப் பட்டியல் கிடைக்கவில்லை", "City index unavailable")
-              : !cities.length
-                ? "…"
-                : !results.length
-                  ? t("ஆங்கிலத்தில் தேடவும்", "No matches. Try a nearby city.")
-                  : null}
+            {failed ? (
+              <div className="city-error">
+                <p>
+                  {t("நகரப் பட்டியல் கிடைக்கவில்லை", "City index unavailable")}
+                </p>
+                <button className="retry-btn" onClick={loadCities}>
+                  {t("மீண்டும் முயல்க", "Retry")}
+                </button>
+              </div>
+            ) : !cities.length ? (
+              "…"
+            ) : !results.length ? (
+              <div className="city-error">
+                <p>
+                  {t(
+                    "பொருத்தம் இல்லை. ஆங்கிலத்தில் தேடவும் அல்லது கீழ்க்கண்ட நகரத்தைத் தேர்வு செய்க.",
+                    "No matches. Try a nearby city or select one below.",
+                  )}
+                </p>
+                <div className="city-suggestions">
+                  {["சென்னை", "கோயம்புத்தூர்", "மதுரை", "சிங்கப்பூர்", "லண்டன்", "யாழ்ப்பாணம்"].map(
+                    (name) => (
+                      <button
+                        key={name}
+                        type="button"
+                        onClick={() => search(name)}
+                      >
+                        {name}
+                      </button>
+                    ),
+                  )}
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </Modal>
+      )}
+      {panel === "lang" && (
+        <Modal
+          title={t("மொழி மற்றும் எண் அமைப்புகள்", "Language and numerals")}
+          close={close}
+          closeLabel={closeLabel}
+        >
+          <div className="prefs">
+            <label className="pref-row">
+              {t("மொழி", "Language")}
+              <select
+                value={ta ? "ta" : "en"}
+                onChange={(e) => language(e.target.value === "ta")}
+              >
+                <option value="ta">தமிழ்</option>
+                <option value="en">English</option>
+              </select>
+            </label>
+            <div className="num-sample">
+              <small>{t("மாதிரித் தேதி", "Sample date")}</small>
+              <strong>
+                {sym("௴", "மாதம் (௴)")}
+                {names[m % 12]} {sym("௳", "நாள் (௳)")}
+                {num(tamilDay(date))}
+              </strong>
+            </div>
+            <label className="toggle">
+              <input
+                type="checkbox"
+                checked={trad}
+                onChange={(e) => setTrad(e.target.checked)}
+              />
+              {t(
+                "பாரம்பரிய வடிவம் (௳ ௴ ௵ · தமிழ் எண்கள்)",
+                "Traditional format (Tamil mode: symbols & numerals)",
+              )}
+            </label>
+            {trad && (
+              <label className="pref-row">
+                {t("எண் வடிவம்", "Numeral style")}
+                <select
+                  value={numeralStyle}
+                  onChange={(e) =>
+                    setNumeralStyle(
+                      e.target.value === "traditional"
+                        ? "traditional"
+                        : "positional",
+                    )
+                  }
+                >
+                  <option value="positional">
+                    {t("நவீன தமிழ் எண்கள் (௧௪)", "Positional Tamil digits (௧௪)")}
+                  </option>
+                  <option value="traditional">
+                    {t("மரபு தமிழ் எண்கள் (௰௪)", "Traditional place-value (௰௪)")}
+                  </option>
+                </select>
+              </label>
+            )}
           </div>
         </Modal>
       )}
       {panel === "custom" && (
-        <Modal title={t("இடம்", "Custom location")} close={close}>
+        <Modal
+          title={t("இடம்", "Custom location")}
+          close={close}
+          closeLabel={closeLabel}
+        >
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -739,7 +964,28 @@ function App() {
         </Modal>
       )}
       {panel === "holidays" && (
-        <Modal title={holidayLabel} close={close}>
+        <Modal title={holidayLabel} close={close} closeLabel={closeLabel}>
+          {!yearHasHolidayData && (
+            <div className="holiday-gap" role="status">
+              <p>
+                {t(
+                  `${year} ஆம் ஆண்டிற்கான விடுமுறைத் தரவு இல்லை. கிடைக்கும் ஆண்டுகள்:`,
+                  `Holiday data for ${year} is unavailable. Available years:`,
+                )}
+              </p>
+              <div className="holiday-year-chips">
+                {holidayYears.map((y) => (
+                  <button
+                    key={y}
+                    className={y === holidayYear ? "active" : undefined}
+                    onClick={() => setHolidayYear(y)}
+                  >
+                    {y}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <label>
             {t("ஆண்டு", "Year")}
             <select
@@ -767,29 +1013,44 @@ function App() {
           <div className="holiday-list">
             {holidays
               .filter((h) => h.year === holidayYear)
-              .map((h) => (
-                <button
-                  key={h.id}
-                  onClick={() => {
-                    pick(h.date);
-                    close();
-                  }}
-                >
-                  <time dateTime={h.date}>
-                    {fmt(h.date, {
-                      day: "numeric",
-                      month: "short",
-                      weekday: "short",
-                    })}
-                  </time>
-                  <span>{h.names[ta ? 0 : 1]}</span>
-                </button>
-              ))}
+              .map((h) => {
+                const isNext = nextHoliday?.date === h.date && nextHoliday?.id === h.id;
+                return (
+                  <button
+                    key={h.id}
+                    ref={isNext ? nextHolidayRef : undefined}
+                    className={
+                      (isNext ? "next " : "") +
+                      (h.banksOnly ? "bank-only" : "")
+                    }
+                    onClick={() => {
+                      pick(h.date);
+                      close();
+                    }}
+                  >
+                    <time dateTime={h.date}>
+                      {fmt(h.date, {
+                        day: "numeric",
+                        month: "short",
+                        weekday: "short",
+                      })}
+                    </time>
+                    <span>
+                      {h.names[ta ? 0 : 1]}
+                      {isNext && (
+                        <em className="badge">
+                          {t("அடுத்தது", "Next")}
+                        </em>
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
           </div>
         </Modal>
       )}
       {panel === "feeds" && (
-        <Modal title={feedLabel} close={close}>
+        <Modal title={feedLabel} close={close} closeLabel={closeLabel}>
           <p>
             {t(
               "தானாகப் புதுப்பிக்க, இணைப்பை நகலெடுத்து உங்கள் நாட்காட்டியில் இணைக்கவும். பதிவிறக்கிய கோப்பு தானாகப் புதுப்பிக்கப்படாது.",
@@ -834,7 +1095,7 @@ function App() {
         </Modal>
       )}
       {panel === "share" && (
-        <Modal title={shareLabel} close={close}>
+        <Modal title={shareLabel} close={close} closeLabel={closeLabel}>
           <p>{dateText}</p>
           <CopyButton
             text={dateLink}
@@ -849,7 +1110,7 @@ function App() {
         </Modal>
       )}
       {panel === "convert" && (
-        <Modal title={convertLabel} close={close}>
+        <Modal title={convertLabel} close={close} closeLabel={closeLabel}>
           <Converter
             initial={date}
             ta={ta}
@@ -861,7 +1122,11 @@ function App() {
         </Modal>
       )}
       {panel === "jump" && (
-        <Modal title={t("மாதத்தைத் தேர்வு செய்க", "Select a month")} close={close}>
+        <Modal
+          title={t("மாதத்தைத் தேர்வு செய்க", "Select a month")}
+          close={close}
+          closeLabel={closeLabel}
+        >
           <label>
             <CalendarDays />
             {sym("௵", "வருடம் (௵)")}
@@ -890,6 +1155,7 @@ function App() {
       {panel === "year" && (
         <Modal
           close={close}
+          closeLabel={closeLabel}
           title={year + " · " + t("வானியல் நிகழ்வுகள்", "Sky events")}
         >
           <p>
@@ -902,7 +1168,11 @@ function App() {
         </Modal>
       )}
       {panel === "info" && (
-        <Modal close={close} title={t("கணக்கீடு", "How dates work")}>
+        <Modal
+          close={close}
+          closeLabel={closeLabel}
+          title={t("கணக்கீடு", "How dates work")}
+        >
           <p>
             {t(
               "தமிழ் மாதம் சென்னையின் சூரிய மறைவை அடிப்படையாகக் கொண்டது. சூரியன் அடுத்த 30° எல்லையை மறைவிற்கு முன் கடந்தால் அன்றே மாதம் தொடங்கும். இல்லையெனில் மறுநாள் தொடங்கும்.",
@@ -937,45 +1207,17 @@ function App() {
           </p>
           <p>
             {t(
-              "1900–2100 கணிக்கப்பட்ட தேதிகள். அரசு நாட்காட்டியிலிருந்து வேறுபடலாம்.",
-              "Calculated for 1900–2100. Published calendars may differ.",
-            )}
+              `கணிக்கப்பட்ட வரம்பு: ${minDate} முதல் 14 ஏப்ரல் 2101 (${maxDate}) வரை. அரசு நாட்காட்டியிலிருந்து வேறுபடலாம்.`,
+              `Calculated range: ${minDate} to 14 April 2101 (${maxDate}). Published calendars may differ.`,
+            )}{" "}
+            <a
+              href={`${repo}/blob/main/validation/OPEN_ISSUES.md`}
+              target={isNative ? undefined : "_blank"}
+              rel="noreferrer"
+            >
+              {t("சரிபார்ப்புக் குறிப்புகள்", "Validation notes")}
+            </a>
           </p>
-          <div className="prefs">
-            <label className="toggle">
-              <input
-                type="checkbox"
-                checked={trad}
-                onChange={(e) => setTrad(e.target.checked)}
-              />
-              {t(
-                "பாரம்பரிய வடிவம் (௳ ௴ ௵ · தமிழ் எண்கள்)",
-                "Traditional format (Tamil mode: symbols & numerals)",
-              )}
-            </label>
-            {trad && (
-              <label className="pref-row">
-                {t("எண் வடிவம்", "Numeral style")}
-                <select
-                  value={numeralStyle}
-                  onChange={(e) =>
-                    setNumeralStyle(
-                      e.target.value === "traditional"
-                        ? "traditional"
-                        : "positional",
-                    )
-                  }
-                >
-                  <option value="positional">
-                    {t("நவீன தமிழ் எண்கள் (௧௪)", "Positional Tamil digits (௧௪)")}
-                  </option>
-                  <option value="traditional">
-                    {t("மரபு தமிழ் எண்கள் (௰௪)", "Traditional place-value (௰௪)")}
-                  </option>
-                </select>
-              </label>
-            )}
-          </div>
           <a href={repo}>GitHub · AGPL-3.0</a> ·{" "}
           <a href="./licenses.txt">Licenses</a>
         </Modal>

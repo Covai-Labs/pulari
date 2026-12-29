@@ -6,7 +6,7 @@ import {
   shift,
   dayMs,
 } from "../packages/core/calendar";
-import { holidaysOn } from "../packages/core/holidays";
+import { holidaysOn, holidayYears } from "../packages/core/holidays";
 import { Moon } from "./Moon";
 import type { Period } from "./printPlan";
 
@@ -66,24 +66,61 @@ export function CalendarPaper({
   portrait,
   a3,
 }: Props) {
-  const locale = lang === "en" ? "en-GB" : "ta-IN";
   const label = (ta: string, en: string) =>
     lang === "en" ? en : lang === "ta" ? ta : ta + " · " + en;
   const month = (d: string) => {
     const i = indexOfMonth(d) % 12;
     return label(tamil[i], english[i]);
   };
-  const fmt = new Intl.DateTimeFormat(locale, {
+  const fmtTa = new Intl.DateTimeFormat("ta-IN", {
     timeZone: "UTC",
     day: "numeric",
     month: "short",
     year: "numeric",
   });
-  const short = new Intl.DateTimeFormat(locale, {
+  const fmtEn = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+  const shortTa = new Intl.DateTimeFormat("ta-IN", {
     timeZone: "UTC",
     day: "numeric",
     month: "short",
   });
+  const shortEn = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "short",
+  });
+  const formatRange = (a: string, b: string) => {
+    const da = new Date(a),
+      db = new Date(b);
+    return lang === "en"
+      ? fmtEn.formatRange(da, db)
+      : lang === "ta"
+        ? fmtTa.formatRange(da, db)
+        : fmtTa.formatRange(da, db) + " · " + fmtEn.formatRange(da, db);
+  };
+  const formatShort = (iso: string) => {
+    const d = new Date(iso);
+    return lang === "en"
+      ? shortEn.format(d)
+      : lang === "ta"
+        ? shortTa.format(d)
+        : shortTa.format(d) + " / " + shortEn.format(d);
+  };
+  const hasGap = (a: string, b: string) => {
+    const y1 = Number(a.slice(0, 4)),
+      y2 = Number(b.slice(0, 4));
+    for (let y = y1; y <= y2; y++) {
+      if (!holidayYears.includes(String(y) as (typeof holidayYears)[number]))
+        return true;
+    }
+    return false;
+  };
+  const taShortDays = ["ஞா", "தி", "செ", "பு", "வி", "வெ", "ச"];
   const weekdays = "ஞாயிறு திங்கள் செவ்வாய் புதன் வியாழன் வெள்ளி சனி".split(" ");
   const enDays =
     "Sunday Monday Tuesday Wednesday Thursday Friday Saturday".split(" ");
@@ -98,12 +135,32 @@ export function CalendarPaper({
       (greg && indexOfMonth(first) !== indexOfMonth(end)
         ? " – " + month(end)
         : "");
+    const monthHolidays: {
+      iso: string;
+      day: number;
+      names: string;
+      banksOnly: boolean;
+    }[] = [];
+    if (!overview && holidays) {
+      for (let i = 0; i < count; i++) {
+        const iso = shift(first, i);
+        const hs = holidaysOn(iso);
+        if (hs.length) {
+          monthHolidays.push({
+            iso,
+            day: tamilDay(iso),
+            names: hs.map((h) => label(h.names[0], h.names[1])).join(" · "),
+            banksOnly: hs.every((h) => h.banksOnly),
+          });
+        }
+      }
+    }
     return (
       <section className="paper-month" key={first}>
         <div className="paper-heading">
           <div>
             <strong>{title}</strong>
-            <span>{fmt.formatRange(new Date(first), new Date(end))}</span>
+            <span>{formatRange(first, end)}</span>
           </div>
           {!overview && <Dawn />}
         </div>
@@ -113,7 +170,9 @@ export function CalendarPaper({
               {overview
                 ? lang === "en"
                   ? enDays[i].slice(0, 2)
-                  : ["ஞா", "தி", "செ", "பு", "வி", "வெ", "ச"][i]
+                  : lang === "ta"
+                    ? taShortDays[i]
+                    : taShortDays[i] + "/" + enDays[i].slice(0, 2)
                 : label(d, enDays[i])}
             </b>
           ))}
@@ -127,17 +186,24 @@ export function CalendarPaper({
             const iso = shift(first, i - offset);
             const day = tamilDay(iso);
             const numeral = num(day);
-            const holiday = holidays
-              ? holidaysOn(iso)
-                  .map((h) => label(h.names[0], h.names[1]))
-                  .join(" · ")
-              : "";
+            const hs = holidays ? holidaysOn(iso) : [];
+            const hasPublic = hs.some((h) => !h.banksOnly);
+            const bankOnly = hs.length > 0 && !hasPublic;
+            const holiday = hs
+              .map((h) => label(h.names[0], h.names[1]))
+              .join(" · ");
             const angle = moons.get(iso);
             return (
               <div
                 key={i}
                 data-day={iso}
-                className={holiday ? "holiday" : undefined}
+                className={
+                  hasPublic
+                    ? "holiday"
+                    : bankOnly
+                      ? "bank-only"
+                      : undefined
+                }
               >
                 <b
                   className={
@@ -149,14 +215,15 @@ export function CalendarPaper({
                 <span>
                   {greg || overview
                     ? Number(iso.slice(-2))
-                    : short.format(new Date(iso))}
+                    : formatShort(iso)}
                 </span>
                 {angle !== undefined && <Moon angle={angle} />}
                 {!overview && greg && day === 1 && (
                   <em>
-                    {lang === "en"
-                      ? english[indexOfMonth(iso) % 12]
-                      : tamil[indexOfMonth(iso) % 12]}
+                    {label(
+                      tamil[indexOfMonth(iso) % 12],
+                      english[indexOfMonth(iso) % 12],
+                    )}
                   </em>
                 )}
                 {!overview && holiday && <small>{holiday}</small>}
@@ -164,6 +231,21 @@ export function CalendarPaper({
             );
           })}
         </div>
+        {!overview && holidays && monthHolidays.length > 0 && (
+          <div className="paper-holidays">
+            {monthHolidays.map((h) => (
+              <span
+                key={h.iso}
+                className={h.banksOnly ? "bank-only" : undefined}
+              >
+                <strong>
+                  {num(h.day)} ({Number(h.iso.slice(-2))})
+                </strong>{" "}
+                {h.names}
+              </span>
+            ))}
+          </div>
+        )}
       </section>
     );
   }
@@ -205,10 +287,7 @@ export function CalendarPaper({
                     : label("சித்திரை – பங்குனி", "Chithirai – Panguni")}
                 </strong>
                 <span>
-                  {fmt.formatRange(
-                    new Date(group[0].first),
-                    new Date(group.at(-1)!.end),
-                  )}
+                  {formatRange(group[0].first, group.at(-1)!.end)}
                 </span>
               </div>
               <Dawn />
@@ -222,6 +301,27 @@ export function CalendarPaper({
                   " · " +
                   label("ஆங்கிலத் தேதி", "Gregorian date")
                 : label("குறிப்புகள்", "Notes")}
+              {holidays && (
+                <>
+                  {" · "}
+                  <u className="key-pub">
+                    {label("விடுமுறை", "Holiday")}
+                  </u>
+                  {" · "}
+                  <u className="key-bank">
+                    {label("வங்கி மட்டும்", "Banks only")}
+                  </u>
+                </>
+              )}
+              {holidays && hasGap(group[0].first, group.at(-1)!.end) && (
+                <strong className="paper-gap">
+                  {" · "}
+                  {label(
+                    "விடுமுறைத் தரவு 2026, 2027 மட்டும்",
+                    "Holiday data covers 2026–2027 only",
+                  )}
+                </strong>
+              )}
             </span>
             <i /> {label("புலரி", "Pulari")} · pulari.covai.org
           </div>

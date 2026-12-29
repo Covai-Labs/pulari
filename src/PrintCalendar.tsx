@@ -1,7 +1,13 @@
 import { useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import { Capacitor, registerPlugin } from "@capacitor/core";
-import { type City, minDate, maxDate, shift } from "../packages/core/calendar";
+import {
+  type City,
+  isSupportedDate,
+  minDate,
+  maxDate,
+  shift,
+} from "../packages/core/calendar";
 import { events } from "../packages/core/sky";
 import { Modal } from "./Modal";
 import { printPlan, yearOf, type Scope } from "./printPlan";
@@ -23,6 +29,7 @@ export function PrintCalendar({
   city,
   choosing,
   close,
+  reopen,
 }: {
   date: string;
   ta: boolean;
@@ -30,6 +37,7 @@ export function PrintCalendar({
   city: City;
   choosing: boolean;
   close: () => void;
+  reopen?: () => void;
 }) {
   const t = (a: string, b: string) => (ta ? a : b);
   const [scope, setScope] = useState<Scope>("month");
@@ -88,8 +96,23 @@ export function PrintCalendar({
       else window.print();
     } catch {
       setFailed(true);
+      reopen?.();
     }
   }
+  const rangeError =
+    scope === "range" && !periods.length
+      ? !isSupportedDate(range.first) || !isSupportedDate(range.end)
+        ? t(
+            `ஆதரிக்கப்படும் தேதிகள்: ${minDate} – ${maxDate}`,
+            `Supported dates: ${minDate} to ${maxDate}`,
+          )
+        : range.first > range.end
+          ? t(
+              "தொடக்கத் தேதி முடிவுத் தேதிக்குப் பின் உள்ளது. தேதிகளை மாற்றவும்.",
+              "Start date is after end date. Adjust the date order.",
+            )
+          : t("தேதிகளைச் சரிபார்க்கவும்", "Check your date range")
+      : t("தேதிகளைச் சரிபார்க்கவும்", "Check your date range");
   const toggles = {
     holidays: t("தமிழ்நாடு விடுமுறைகள்", "TN holidays"),
     lunar: t("நிலவின் நிலைகள்", "Moon quarters"),
@@ -99,7 +122,11 @@ export function PrintCalendar({
   return (
     <>
       {choosing && (
-        <Modal title={title} close={close}>
+        <Modal
+          title={title}
+          close={close}
+          closeLabel={t("மூடு", "Close")}
+        >
           <div className="print-options">
             <label>
               {t("நாட்காட்டி", "Calendar")}
@@ -231,8 +258,16 @@ export function PrintCalendar({
                   )}
               </>
             ) : (
-              <small role="alert">
-                {t("தேதிகளைச் சரிபார்க்கவும்", "Check your date range")}
+              <small role="alert" className="print-error">
+                {rangeError}
+              </small>
+            )}
+            {failed && (
+              <small role="alert" className="print-error">
+                {t(
+                  "அச்சிட முடியவில்லை. அமைப்புகளைச் சரிபார்த்து மீண்டும் முயல்க.",
+                  "Printing failed. Review your settings and try again.",
+                )}
               </small>
             )}
             <button disabled={!pages} onClick={print}>
@@ -241,7 +276,7 @@ export function PrintCalendar({
           </div>
         </Modal>
       )}
-      {failed && (
+      {failed && !choosing && (
         <p role="alert">{t("அச்சிட முடியவில்லை.", "Printing is unavailable.")}</p>
       )}
       {!choosing && periods.length > 0 && (

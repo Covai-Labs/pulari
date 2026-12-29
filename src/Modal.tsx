@@ -3,15 +3,30 @@ import { X } from "lucide-react";
 export function Modal({
   title,
   close,
+  closeLabel = "Close",
   children,
 }: {
   title: string;
   close: () => void;
+  closeLabel?: string;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
     ref.current?.showModal();
+    return () => {
+      if (opener?.isConnected) {
+        requestAnimationFrame(() => {
+          if (
+            document.activeElement === document.body ||
+            document.activeElement === null
+          ) {
+            opener.focus();
+          }
+        });
+      }
+    };
   }, []);
   return (
     <dialog
@@ -25,7 +40,7 @@ export function Modal({
       <section>
         <div className="row">
           <h2>{title}</h2>
-          <button aria-label="Close" onClick={close}>
+          <button aria-label={closeLabel} onClick={close}>
             <X />
           </button>
         </div>

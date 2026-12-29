@@ -42,6 +42,10 @@
 .print-options small {
   color: var(--muted);
 }
+.print-options small.print-error {
+  color: #a6341c;
+  font-weight: 600;
+}
 @media print {
   html,
   body,
@@ -193,6 +197,37 @@
   .paper-grid .holiday b {
     font-size: min(26cqw, 40cqh);
   }
+  .paper-grid .bank-only b {
+    text-decoration: underline dotted;
+    text-decoration-thickness: 0.35mm;
+    text-underline-offset: 0.6mm;
+    color: var(--soft);
+  }
+  .paper-grid .bank-only small {
+    color: var(--soft);
+    font-style: italic;
+  }
+  .paper-holidays {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8mm 4mm;
+    padding: 1.8mm 0 0.6mm;
+    font-size: 1.15cqw;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+  .paper-holidays strong {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .paper-holidays span.bank-only {
+    color: var(--soft);
+    font-style: italic;
+  }
+  .paper-holidays span.bank-only strong {
+    color: var(--soft);
+    text-decoration: underline dotted;
+  }
   .both .paper-grid small {
     font-size: min(5.6cqw, 9cqh);
   }
@@ -214,6 +249,22 @@
   .paper-foot i {
     flex: 1;
     border-bottom: 0.2mm solid var(--edge);
+  }
+  .paper-foot u.key-pub {
+    text-decoration: underline solid;
+    text-decoration-thickness: 0.3mm;
+    text-underline-offset: 0.4mm;
+    color: var(--accent);
+  }
+  .paper-foot u.key-bank {
+    text-decoration: underline dotted;
+    text-decoration-thickness: 0.3mm;
+    text-underline-offset: 0.4mm;
+    color: var(--soft);
+  }
+  .paper-foot strong.paper-gap {
+    color: var(--accent);
+    font-weight: 600;
   }
   .portrait .paper-heading {
     height: 12cqh;
@@ -280,7 +331,15 @@
     right: 0;
   }
   .overview .holiday b {
-    text-decoration: underline;
+    text-decoration: underline solid;
+    text-decoration-thickness: 0.35mm;
+    text-underline-offset: 0.4mm;
+  }
+  .overview .bank-only b {
+    text-decoration: underline dotted;
+    text-decoration-thickness: 0.35mm;
+    text-underline-offset: 0.4mm;
+    color: var(--soft);
   }
   .overview .paper-foot {
     height: 3cqh;
