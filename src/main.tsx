@@ -54,7 +54,7 @@ import {
   type HolidayYear,
 } from "../packages/core/holidays";
 import { CopyButton } from "./CopyButton";
-import { PrintMonth } from "./PrintMonth";
+import { PrintCalendar } from "./PrintCalendar";
 import { Modal } from "./Modal";
 import { Converter } from "./Converter";
 import { Moon } from "./Moon";
@@ -498,7 +498,7 @@ function App() {
               </button>
               <button onClick={() => open("print")}>
                 <Printer />
-                {t("மாதத்தை அச்சிடு", "Print month")}
+                {t("நாட்காட்டியை அச்சிடு", "Print calendar")}
               </button>
               <button onClick={() => open("share")}>
                 <Share2 />
@@ -634,7 +634,8 @@ function App() {
           <a href="https://www.geonames.org/">GeoNames · CC BY</a>
         </footer>
       </main>
-      <PrintMonth
+      <PrintCalendar
+        city={city}
         key={date}
         date={date}
         ta={ta}

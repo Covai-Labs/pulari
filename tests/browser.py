@@ -102,12 +102,13 @@ with sync_playwright() as p:
     page.goto(url + '?date=2027-05-15')
     page.evaluate("window.print = () => window.printRequested = true")
     for language, option, count, last in [
-        ('மாதத்தை அச்சிடு', 0, 32, '2027-06-15'),
-        ('Print month', 1, 31, '2027-05-31'),
+        ('நாட்காட்டியை அச்சிடு', 0, 32, '2027-06-15'),
+        ('Print calendar', 1, 31, '2027-05-31'),
     ]:
         page.evaluate("window.printRequested = false")
         page.get_by_role('button', name=language).click()
-        page.locator('.print-options button').nth(option).click()
+        page.locator('.print-options select').first.select_option(str(option))
+        page.locator('.print-options button').click()
         page.wait_for_function('window.printRequested')
         page.emulate_media(media='print')
         expect(page.locator('main')).to_be_hidden()
@@ -123,6 +124,28 @@ with sync_playwright() as p:
         expect(page.locator('.paper-month')).to_be_hidden()
         if option == 0:
             page.locator('.lang').click()
+    for scope, pages in [('year', 12), ('overview', 1)]:
+        page.get_by_role('button', name='Print calendar').click()
+        dialog.get_by_role('combobox', name='Calendar', exact=True).select_option('0')
+        dialog.get_by_label('Period').select_option(scope)
+        dialog.get_by_role('combobox', name='Year', exact=True).select_option('2027')
+        dialog.get_by_label('Top binding space').check()
+        dialog.get_by_label('Moon quarters').check()
+        dialog.get_by_label('Language').select_option('both')
+        page.locator('.print-options button').click()
+        page.emulate_media(media='print')
+        expect(page.locator('.paper-month')).to_have_count(12)
+        expect(page.locator('.paper-grid svg').first).to_be_visible()
+        cell = page.locator('[data-day="2027-04-14"]')
+        expect(cell.locator('b')).to_have_text('1')
+        assert cell.evaluate("""el => {
+            const style = tag => getComputedStyle(el.querySelector(tag))
+            return parseFloat(style('b').fontSize) > parseFloat(style('span').fontSize)
+                && style('b').color !== style('span').color
+        }""")
+        pdf = page.pdf(prefer_css_page_size=True)
+        assert len(re.findall(rb'/Type\s*/Page\b', pdf)) == pages
+        page.emulate_media(media='screen')
     page.context.set_offline(False)
     page.get_by_role('button', name='Subscribe', exact=True).click()
     expect(page.locator('.feed')).to_have_count(6)

@@ -1,21 +1,46 @@
-.paper-month {
+.paper {
   display: none;
 }
-.print-options button {
-  width: 100%;
+.print-options {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  margin-top: 14px;
+}
+.print-options label {
   display: flex;
-  flex-direction: column;
-  align-items: start;
-  padding: 14px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  margin: 0;
+  flex-wrap: wrap;
+}
+.print-options input {
+  width: auto;
+}
+.print-options select {
+  max-width: 100%;
   border: 1px solid var(--line);
-  margin-top: 12px;
+}
+.print-options input[type="date"] {
+  margin-left: auto;
+}
+.print-pair {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.print-pair label {
+  flex: 1;
+}
+.print-options button {
+  background: #154c50;
+  color: white;
+  font-weight: bold;
+  padding: 12px;
 }
 .print-options small {
   color: var(--muted);
-}
-@page {
-  size: landscape;
-  margin: 10mm;
 }
 @media print {
   html,
@@ -26,95 +51,255 @@
     padding: 0 !important;
     min-width: 0 !important;
   }
-  #root > :not(.paper-month),
+  #root > :not(.paper),
   dialog,
   dialog::backdrop {
     display: none !important;
   }
-  .paper-month {
+  .paper {
     display: block;
-    color: #192e48;
+    --ink: #103f44;
+    --accent: #b34122;
+    --soft: #627679;
+    --edge: #b7c9c5;
+    color: var(--ink);
     font:
-      10pt/1.35 "Noto Sans Tamil Variable",
+      400 10pt/1.25 "Noto Sans Tamil Variable",
       sans-serif;
+    print-color-adjust: exact;
+  }
+  .paper.mono {
+    --ink: black;
+    --soft: #555;
+    --accent: #333;
+    --edge: #aaa;
+  }
+  .mono svg {
+    filter: grayscale(1);
+  }
+  .sheet {
+    container-type: size;
+    display: flex;
+    flex-direction: column;
     break-inside: avoid;
   }
-  .paper-heading,
-  .paper-heading > div,
-  .paper-pair,
-  .paper-foot {
+  .sheet + .sheet {
+    break-before: page;
+  }
+  .paper-body {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template: 1fr / 1fr;
+  }
+  .paper-heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 3mm;
+    border-bottom: 0.55mm solid var(--ink);
+    position: relative;
+    height: 16cqh;
   }
-  .paper-heading {
-    height: 20mm;
-    padding-bottom: 3mm;
+  .paper-heading > div {
+    z-index: 1;
   }
   .paper-heading strong {
-    font: 700 23pt/1.3 var(--serif);
+    font: 750 4.3cqw/1.35 var(--serif);
+    display: block;
   }
   .paper-heading span {
-    font-size: 11pt;
-    border-left: 1px solid #9da9b4;
-    padding-left: 4mm;
+    font-size: 1.36cqw;
+    color: var(--soft);
   }
-  .paper-logo b {
-    font: 700 15pt var(--serif);
+  .dawn {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 58%;
+    max-height: 100%;
   }
-  .paper-week,
-  .paper-grid {
+  .greg .paper-heading strong,
+  .both .paper-heading strong {
+    font-size: 3.2cqw;
+  }
+  .greg.both .paper-heading strong {
+    font-size: 2.15cqw;
+  }
+  .paper-month {
+    container-type: size;
+    display: flex;
+    flex-direction: column;
+  }
+  .paper-grid,
+  .paper-week {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-  }
-  .paper-week {
-    border-top: 2px solid;
-    align-items: center;
-    height: 10mm;
     text-align: center;
   }
+  .paper-week {
+    height: 7cqh;
+    align-items: center;
+    font-size: 1.43cqw;
+  }
+  .both .paper-week {
+    font-size: 1.08cqw;
+  }
   .paper-grid {
-    border-top: 1px solid #778492;
-    border-left: 1px solid #778492;
-    height: 144mm;
+    flex: 1;
+    min-height: 0;
+    border-top: 0.3mm solid var(--ink);
+    border-bottom: 0.3mm solid var(--ink);
   }
   .paper-grid > div {
-    border-bottom: 1px solid #778492;
-    border-right: 1px solid #778492;
-    padding: 1.6mm 2mm;
-    min-height: 0;
+    container-type: size;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5mm;
   }
-  .paper-pair {
-    gap: 1mm;
+  .paper-grid > div:not(:nth-child(7n)) {
+    border-right: 0.2mm solid var(--edge);
   }
-  .paper-pair b {
-    font: 700 16pt/1.25 var(--serif);
+  .paper-grid > div:nth-child(n + 8) {
+    border-top: 0.2mm solid var(--edge);
   }
-  .paper-pair span {
-    font-size: 9pt;
-    text-align: right;
+  .paper-grid b {
+    font: 750 min(28cqw, 51cqh)/1.1 var(--serif);
+  }
+  .paper-grid span {
+    font-size: min(8.6cqw, 16cqh);
+    color: var(--soft);
   }
   .paper-week b:first-child,
   .paper-grid > div:nth-child(7n + 1) b,
+  .holiday b,
   .paper-grid small {
-    color: #8d361d;
+    color: var(--accent);
   }
-  .paper-grid small {
-    display: block;
-    font-size: 8pt;
+  .paper-grid small,
+  .paper-grid em {
+    font-size: min(6.6cqw, 12cqh);
+    line-height: 1.25;
     font-weight: 600;
-    line-height: 1.4;
-    margin-top: 1mm;
-    overflow-wrap: anywhere;
+    width: 98%;
+    font-style: normal;
+  }
+  .paper-grid .holiday b,
+  .paper-grid em ~ small {
+    line-height: 1;
+  }
+  .paper-grid .holiday b {
+    font-size: min(26cqw, 40cqh);
+  }
+  .both .paper-grid small {
+    font-size: min(5.6cqw, 9cqh);
+  }
+  .paper-grid svg {
+    position: absolute;
+    top: 5%;
+    right: 5%;
+    width: 11cqw;
+    height: 11cqw;
   }
   .paper-foot {
-    height: 12mm;
-    font-size: 9pt;
+    display: flex;
+    align-items: end;
+    height: 5cqh;
+    gap: 3mm;
+    color: var(--soft);
+    font-size: 1.1cqw;
   }
   .paper-foot i {
     flex: 1;
-    border-bottom: 1px solid #abb4bd;
-    height: 5mm;
+    border-bottom: 0.2mm solid var(--edge);
+  }
+  .portrait .paper-heading {
+    height: 12cqh;
+  }
+  .portrait .paper-grid b {
+    font-size: 32cqw;
+  }
+  .portrait .paper-grid span {
+    font-size: 10cqw;
+  }
+  .portrait .paper-grid small {
+    font-size: 7.5cqw;
+  }
+  .portrait .paper-foot {
+    font-size: 1.5cqw;
+  }
+  .overview .paper-body {
+    grid-template: repeat(3, 1fr) / repeat(4, 1fr);
+    gap: 2cqh 1.6cqw;
+  }
+  .overview.portrait .paper-body {
+    grid-template: repeat(4, 1fr) / repeat(3, 1fr);
+  }
+  .overview .sheet > .paper-heading {
+    height: 10cqh;
+    margin-bottom: 1cqh;
+  }
+  .overview .sheet > .paper-heading strong {
+    font-size: 2.8cqw;
+  }
+  .overview .dawn {
+    width: 38%;
+  }
+  .overview .paper-month .paper-heading {
+    height: 17cqh;
+    border-width: 0.2mm;
+  }
+  .overview .paper-month strong {
+    font-size: 5cqw;
+  }
+  .overview.greg.both .paper-month strong {
+    font-size: 3.5cqw;
+  }
+  .overview .paper-month .paper-heading span {
+    font-size: 3.4cqw;
+  }
+  .overview .paper-week {
+    font-size: 3.6cqw;
+    height: 9cqh;
+  }
+  .overview .paper-grid > div {
+    gap: 0;
+    border: none;
+  }
+  .overview .paper-grid b {
+    font-size: min(42cqw, 53cqh);
+  }
+  .overview .paper-grid span {
+    font-size: min(27cqw, 34cqh);
+  }
+  .overview .paper-grid svg {
+    width: 20cqw;
+    height: 20cqw;
+    right: 0;
+  }
+  .overview .holiday b {
+    text-decoration: underline;
+  }
+  .overview .paper-foot {
+    height: 3cqh;
+  }
+
+  .paper-grid b.tamil-number {
+    font-size: min(23cqw, 39cqh);
+    white-space: nowrap;
+  }
+  .overview .paper-grid b.tamil-number {
+    font-size: min(23cqw, 47cqh);
+  }
+  .overview .tamil-number + span {
+    font-size: min(16cqw, 28cqh);
+  }
+  .overview .tamil-number ~ svg {
+    top: auto;
+    bottom: 0;
+    width: 16cqw;
+    height: 16cqw;
   }
 }
