@@ -65,3 +65,5 @@ getNextOccurrence("Thai", 1, "2026-01-16") // inclusive search, null if exhauste
 ```
 
 Conversions throw RangeError for invalid or out-of-range dates. Recurrence skips years missing the requested day.
+
+Use **Convert date** below the grid to edit either calendar offline. For January 2027, choose the Chithirai year 2026–2027. Select **Show in calendar** to inspect that day.

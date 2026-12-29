@@ -41,6 +41,7 @@ import {
   type EventType,
   type SkyEvent,
 } from "../packages/core/sky";
+import { Converter } from "./Converter";
 import { Moon } from "./Moon";
 import "@fontsource-variable/noto-sans-tamil";
 import "@fontsource-variable/noto-serif-tamil";
@@ -144,7 +145,7 @@ function App() {
     after = months[m + 1][0],
     end = shift(after, -1);
   const [panel, open] = useState<
-    "city" | "custom" | "info" | "jump" | "year" | null
+    "city" | "custom" | "info" | "convert" | "jump" | "year" | null
   >(null);
   const close = () => open(null);
   const [query, search] = useState("");
@@ -242,6 +243,7 @@ function App() {
   const time = (d: Date | null) => clock(d, zone);
   const startOffset = new Date(first).getUTCDay(),
     count = daysIn(m);
+  const convertLabel = t("தேதி மாற்றி", "Convert date");
   const todayLabel = t("இன்று", "Today");
   const hit = query.trim().toLowerCase();
   const results = useMemo(() => {
@@ -450,6 +452,12 @@ function App() {
                 {t("கணக்கீடு", "Method")}
               </button>
             </div>
+            <div className="tools">
+              <button onClick={() => open("convert")}>
+                <CalendarDays />
+                {convertLabel}
+              </button>
+            </div>
           </section>
           <aside className="card" aria-live="polite">
             <div className="art">
@@ -648,6 +656,18 @@ function App() {
             </label>
             <button type="submit">{t("சேமி", "Save")}</button>
           </form>
+        </Modal>
+      )}
+      {panel === "convert" && (
+        <Modal title={convertLabel} close={close}>
+          <Converter
+            initial={date}
+            ta={ta}
+            show={(iso) => {
+              pick(iso);
+              close();
+            }}
+          />
         </Modal>
       )}
       {panel === "jump" && (
