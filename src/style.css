@@ -735,3 +735,16 @@ button.primary {
 button.primary:hover:not(:disabled) {
   background: #30557f;
 }
+.copy {
+  margin-block: 10px;
+}
+.copy button {
+  background: #edf0f4;
+  margin-right: 10px;
+}
+.copy textarea {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  font: inherit;
+}
