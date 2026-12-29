@@ -113,7 +113,7 @@ Minimum supported version is Android 8.0 (API 26). No analytics, tracking or Goo
 
 ## Print a calendar
 
-Choose **Print calendar** (நாட்காட்டியை அச்சிடு) below the calendar. The large number is always the Tamil day. The smaller date underneath is the Gregorian reference. Select Tamil or Gregorian to set where each page starts.
+Choose **Print** (அச்சிடு) below the calendar. Illustrated starts in portrait with the monthly painting. Classic uses the sunrise graphic and Minimal omits artwork. Browser printing before configuring a print job gives the selected Tamil month in A4 portrait. The large number is always the Tamil day. The smaller date underneath is the Gregorian reference. Select Tamil or Gregorian to set where each page starts.
 
 - **Selected month** prints the month containing the selected date.
 - **Full year** prints 12 sheets. Under Tamil, 2027–2028 runs from Chithirai through Panguni, 14 April 2027 to 13 April 2028.

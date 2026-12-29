@@ -1011,3 +1011,52 @@ button.primary:hover:not(:disabled) {
   width: 100%;
   color: var(--muted);
 }
+
+.month-painting {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3/2;
+  object-fit: cover;
+}
+.art.caption {
+  height: auto;
+  padding: 18px 24px;
+  background: color-mix(in srgb, var(--season) 7%, white);
+  color: var(--season);
+  text-shadow: none;
+  border-bottom: 1px solid var(--line);
+}
+.season-name {
+  float: right;
+}
+.season-line {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--season);
+  padding: 10px 14px 0;
+}
+@media (max-width: 855px) {
+  .month-painting {
+    height: clamp(125px, 43vw, 240px);
+  }
+  .season-name {
+    display: none;
+  }
+  .season-line + .toolbar {
+    padding-top: 2px;
+  }
+}
+@media (max-width: 420px) {
+  .toolbar .title {
+    padding: 0;
+  }
+  .toolbar h1 {
+    font-size: 20px;
+  }
+  .toolbar .actions button:first-child {
+    padding-inline: 7px;
+  }
+  .toolbar .actions {
+    margin-left: auto;
+  }
+}

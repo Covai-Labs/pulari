@@ -102,6 +102,17 @@ with sync_playwright() as p:
     expect(page.locator('.holiday-detail')).to_contain_text('வங்கிகளுக்கு மட்டும்')
     assert page.url.endswith('?date=2026-04-01')
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    # Direct browser printing must work before opening the in-app dialog.
+    page.goto(url + '?date=2013-04-14')
+    page.emulate_media(media='print')
+    expect(page.locator('.paper-month')).to_be_visible()
+    expect(page.locator('.paper-grid [data-day]').first).to_have_attribute('data-day', '2013-04-14')
+    expect(page.locator('.paper-grid [data-day]').last).to_have_attribute('data-day', '2013-05-14')
+    page.locator('.print-art').evaluate('img => img.decode()')
+    assert 'Chithirai' in page.locator('.print-art').get_attribute('src')
+    pdf = page.pdf(prefer_css_page_size=True, print_background=False)
+    assert len(re.findall(rb'/Type\s*/Page\b', pdf)) == 1 and b'/Subtype /Image' in pdf
+    page.emulate_media(media='screen')
     # Both print options must work offline, with no controls in the output.
     page.goto(url + '?date=2027-05-15')
     page.evaluate("window.print = () => window.printRequested = true")
@@ -111,6 +122,7 @@ with sync_playwright() as p:
     ]:
         page.evaluate("window.printRequested = false")
         page.get_by_role('button', name=language, exact=True).click()
+        expect(page.locator('.print-options select').nth(1)).to_have_value('illustrated')
         page.locator('.print-options select').first.select_option(str(option))
         page.locator('.print-options button').click()
         page.wait_for_function('window.printRequested')
@@ -120,7 +132,7 @@ with sync_playwright() as p:
         cells = page.locator('.paper-grid [data-day]')
         expect(cells).to_have_count(count)
         expect(cells.last).to_have_attribute('data-day', last)
-        expect(page.locator('[data-day="2027-05-17"]')).to_contain_text(
+        expect(page.locator('.paper-holidays')).to_contain_text(
             'பக்ரீத்' if option == 0 else 'Bakrid')
         pdf = page.pdf(format='A4', prefer_css_page_size=True)
         assert len(re.findall(rb'/Type\s*/Page\b', pdf)) == 1
@@ -136,8 +148,11 @@ with sync_playwright() as p:
         dialog.get_by_label('Top binding space').check()
         dialog.get_by_label('Moon quarters').check()
         dialog.get_by_label('Language').select_option('both')
+        page.evaluate('window.printRequested = false')
         page.locator('.print-options button').click()
+        page.wait_for_function('window.printRequested')
         page.emulate_media(media='print')
+        expect(page.locator('.print-art' if scope == 'year' else '.year-paintings img')).to_have_count(12)
         expect(page.locator('.paper-month')).to_have_count(12)
         expect(page.locator('.paper-grid svg').first).to_be_visible()
         cell = page.locator('[data-day="2027-04-14"]')
@@ -149,6 +164,51 @@ with sync_playwright() as p:
         }""")
         pdf = page.pdf(prefer_css_page_size=True)
         assert len(re.findall(rb'/Type\s*/Page\b', pdf)) == pages
+        page.emulate_media(media='screen')
+    # Cached artwork follows Tamil boundaries, including after a reload.
+    for date, month, season in [
+        ('2027-04-14', 'Chithirai', 'Early summer'),
+        ('2027-05-22', 'Vaikasi', 'Early summer'),
+        ('2027-06-24', 'Aani', 'High summer'),
+        ('2027-07-24', 'Aadi', 'High summer'),
+        ('2027-08-24', 'Aavani', 'Rainy season'),
+        ('2027-09-24', 'Purattasi', 'Rainy season'),
+        ('2027-10-24', 'Aippasi', 'Cool season'),
+        ('2027-11-25', 'Karthigai', 'Cool season'),
+        ('2027-12-24', 'Margazhi', 'Early dew'),
+        ('2028-01-24', 'Thai', 'Early dew'),
+        ('2028-02-24', 'Maasi', 'Late dew'),
+        ('2028-03-24', 'Panguni', 'Late dew'),
+    ]:
+        page.goto(url + '?date=' + date)
+        page.set_viewport_size({'width': 1280, 'height': 960})
+        expect(page.locator('.season-name')).to_have_text(season)
+        painting = page.locator('.month-painting')
+        painting.evaluate('img => img.decode()')
+        assert month in painting.evaluate('img => img.currentSrc')
+        page.set_viewport_size({'width': 390, 'height': 844})
+        expect(page.locator('.season-line')).to_have_text(season)
+        painting.evaluate('img => img.decode()')
+        assert month in painting.evaluate('img => img.currentSrc')
+    page.goto(url + '?date=2027-11-25')
+    page.locator('.num-pref').click()
+    page.get_by_label('Show monthly paintings').uncheck()
+    page.reload()
+    expect(page.locator('h1')).to_have_text('Karthigai')
+    expect(page.locator('.month-painting')).to_have_count(0)
+    page.evaluate("window.print = () => window.printRequested = true")
+    for style in ['illustrated', 'classic', 'minimal']:
+        page.evaluate('window.printRequested = false')
+        page.get_by_role('button', name='Print', exact=True).click()
+        dialog.get_by_label('Print style').select_option(style)
+        page.locator('.print-options button').click()
+        page.wait_for_function('window.printRequested')
+        page.emulate_media(media='print')
+        expect(page.locator('.paper .dawn')).to_have_count(int(style == 'classic'))
+        expect(page.locator('.print-art')).to_have_count(int(style == 'illustrated'))
+        if style == 'illustrated':
+            expect(page.locator('.print-season')).to_have_text('Cool season')
+            assert page.locator('.print-art').evaluate('img => img.naturalWidth') == 2160
         page.emulate_media(media='screen')
     page.context.set_offline(False)
     page.get_by_role('button', name='Subscribe', exact=True).click()
