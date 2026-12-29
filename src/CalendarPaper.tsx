@@ -6,7 +6,7 @@ import {
   shift,
   dayMs,
 } from "../packages/core/calendar";
-import { holidaysOn, holidayYears } from "../packages/core/holidays";
+import { holidaysOn } from "../packages/core/holidays";
 import { Moon } from "./Moon";
 import type { Period } from "./printPlan";
 
@@ -19,6 +19,7 @@ type Props = {
   greg: boolean;
   lang: string;
   num: (n: number) => number | string;
+  weekStart: number;
   moons: Map<string, number>;
   holidays: boolean;
   mono: boolean;
@@ -64,6 +65,7 @@ export function CalendarPaper({
   greg,
   lang,
   num,
+  weekStart,
   moons,
   holidays,
   mono,
@@ -117,15 +119,6 @@ export function CalendarPaper({
         ? shortTa.format(d)
         : shortTa.format(d) + " / " + shortEn.format(d);
   };
-  const hasGap = (a: string, b: string) => {
-    const y1 = Number(a.slice(0, 4)),
-      y2 = Number(b.slice(0, 4));
-    for (let y = y1; y <= y2; y++) {
-      if (!holidayYears.includes(String(y) as (typeof holidayYears)[number]))
-        return true;
-    }
-    return false;
-  };
   const taShortDays = ["ஞா", "தி", "செ", "பு", "வி", "வெ", "ச"];
   const weekdays = "ஞாயிறு திங்கள் செவ்வாய் புதன் வியாழன் வெள்ளி சனி".split(" ");
   const enDays =
@@ -138,7 +131,7 @@ export function CalendarPaper({
       style === "illustrated" && !overview ? artwork(index) : undefined;
     const season = seasonForMonth(index);
     const lastSeason = seasonForMonth(indexOfMonth(end));
-    const offset = new Date(first).getUTCDay();
+    const offset = (new Date(first).getUTCDay() - weekStart + 7) % 7;
     const count = 1 + (Date.parse(end) - Date.parse(first)) / dayMs;
     const rows = Math.ceil((offset + count) / 7);
     const title =
@@ -201,17 +194,20 @@ export function CalendarPaper({
           )}
         </div>
         <div className="paper-week">
-          {weekdays.map((d, i) => (
-            <b key={d}>
-              {overview
-                ? lang === "en"
-                  ? enDays[i].slice(0, 2)
-                  : lang === "ta"
-                    ? taShortDays[i]
-                    : taShortDays[i] + "/" + enDays[i].slice(0, 2)
-                : label(d, enDays[i])}
-            </b>
-          ))}
+          {Array.from({ length: 7 }, (_, i) => {
+            const d = (weekStart + i) % 7;
+            return (
+              <b key={d} className={d === 0 ? "sun" : undefined}>
+                {overview
+                  ? lang === "en"
+                    ? enDays[d].slice(0, 2)
+                    : lang === "ta"
+                      ? taShortDays[d]
+                      : taShortDays[d] + "/" + enDays[d].slice(0, 2)
+                  : label(weekdays[d], enDays[d])}
+              </b>
+            );
+          })}
         </div>
         <div
           className="paper-grid"
@@ -234,7 +230,12 @@ export function CalendarPaper({
                 key={i}
                 data-day={iso}
                 className={
-                  hasPublic ? "holiday" : bankOnly ? "bank-only" : undefined
+                  [
+                    new Date(iso).getUTCDay() === 0 ? "sun" : "",
+                    hasPublic ? "holiday" : bankOnly ? "bank-only" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ") || undefined
                 }
               >
                 <b
@@ -269,7 +270,8 @@ export function CalendarPaper({
                 className={h.banksOnly ? "bank-only" : undefined}
               >
                 <strong>
-                  {num(h.day)} ({Number(h.iso.slice(-2))})
+                  {greg ? month(h.iso) + " " + num(h.day) : num(h.day)} (
+                  {formatShort(h.iso)})
                 </strong>{" "}
                 {h.names}
               </span>
@@ -346,7 +348,7 @@ export function CalendarPaper({
                   " · " +
                   label("ஆங்கிலத் தேதி", "Gregorian date")
                 : label("குறிப்புகள்", "Notes")}
-              {holidays && (
+              {overview && holidays && (
                 <>
                   {" · "}
                   <u className="key-pub">{label("விடுமுறை", "Holiday")}</u>
@@ -355,15 +357,6 @@ export function CalendarPaper({
                     {label("வங்கி மட்டும்", "Banks only")}
                   </u>
                 </>
-              )}
-              {holidays && hasGap(group[0].first, group.at(-1)!.end) && (
-                <strong className="paper-gap">
-                  {" · "}
-                  {label(
-                    "விடுமுறைத் தரவு 2026, 2027 மட்டும்",
-                    "Holiday data covers 2026–2027 only",
-                  )}
-                </strong>
               )}
             </span>
             <i /> {label("புலரி", "Pulari")} · pulari.covai.org

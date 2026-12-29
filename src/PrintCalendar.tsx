@@ -26,6 +26,7 @@ export function PrintCalendar({
   date,
   ta,
   num,
+  weekStart,
   city,
   choosing,
   close,
@@ -34,6 +35,7 @@ export function PrintCalendar({
   date: string;
   ta: boolean;
   num: (n: number) => number | string;
+  weekStart: number;
   city: City;
   choosing: boolean;
   close: () => void;
@@ -274,25 +276,13 @@ export function PrintCalendar({
               </label>
             ))}
             {periods.length ? (
-              <>
-                <small>
-                  {periods[0].first} – {periods.at(-1)!.end} · {pages}{" "}
-                  {t(
-                    pages === 1 ? "பக்கம்" : "பக்கங்கள்",
-                    pages === 1 ? "page" : "pages",
-                  )}
-                </small>
-                {options.holidays &&
-                  (periods[0].first < "2026" ||
-                    periods.at(-1)!.end > "2027-12-31") && (
-                    <small>
-                      {t(
-                        "விடுமுறைகள் 2026, 2027 மட்டும்",
-                        "Holiday data covers 2026 and 2027 only",
-                      )}
-                    </small>
-                  )}
-              </>
+              <small>
+                {periods[0].first} – {periods.at(-1)!.end} · {pages}{" "}
+                {t(
+                  pages === 1 ? "பக்கம்" : "பக்கங்கள்",
+                  pages === 1 ? "page" : "pages",
+                )}
+              </small>
             ) : (
               <small role="alert" className="print-error">
                 {rangeError}
@@ -323,6 +313,7 @@ export function PrintCalendar({
             greg,
             lang,
             num,
+            weekStart,
             moons,
             portrait,
             a3,
@@ -337,6 +328,7 @@ export function PrintCalendar({
           greg={false}
           lang={t("ta", "en")}
           num={num}
+          weekStart={weekStart}
           moons={moons}
           holidays
           mono={false}

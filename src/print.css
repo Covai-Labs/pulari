@@ -176,8 +176,8 @@
     font-size: min(8.6cqw, 16cqh);
     color: var(--soft);
   }
-  .paper-week b:first-child,
-  .paper-grid > div:nth-child(7n + 1) b,
+  .paper-week b.sun,
+  .paper-grid > div.sun b,
   .holiday b,
   .paper-grid small {
     color: var(--accent);
@@ -267,10 +267,6 @@
     text-underline-offset: 0.4mm;
     color: var(--soft);
   }
-  .paper-foot strong.paper-gap {
-    color: var(--accent);
-    font-weight: 600;
-  }
   .portrait .paper-heading {
     height: 12cqh;
   }
@@ -296,40 +292,68 @@
   .overview .sheet > .paper-heading {
     height: 10cqh;
     margin-bottom: 1cqh;
+    gap: 2cqw;
+  }
+  .overview .sheet > .paper-heading > div {
+    min-width: 0;
   }
   .overview .sheet > .paper-heading strong {
     font-size: 2.8cqw;
+    line-height: 1.2;
     text-wrap: balance;
+  }
+  .overview.both .sheet > .paper-heading strong {
+    font-size: 2.2cqw;
   }
   .overview .dawn {
     width: 38%;
   }
   .overview .paper-month .paper-heading {
-    height: 17cqh;
+    height: auto;
+    min-height: 15cqh;
+    padding-bottom: 1.2cqh;
+    align-items: flex-end;
     border-width: 0.2mm;
   }
+  .overview .paper-month .paper-heading > div {
+    min-width: 0;
+  }
   .overview .paper-month strong {
-    font-size: 5cqw;
+    font-size: 4.6cqw;
+    line-height: 1.15;
+  }
+  .overview.both .paper-month strong {
+    font-size: 3.6cqw;
   }
   .overview.greg.both .paper-month strong {
-    font-size: 3.5cqw;
+    font-size: 3.1cqw;
   }
   .overview .paper-month .paper-heading span {
-    font-size: 3.4cqw;
+    display: block;
+    font-size: 3cqw;
+    line-height: 1.2;
+    margin-top: 0.4cqh;
   }
   .overview .paper-week {
-    font-size: 3.6cqw;
-    height: 9cqh;
+    font-size: 3.4cqw;
+    height: 8.5cqh;
+    line-height: 1;
+  }
+  .overview.both .paper-week {
+    font-size: 2.35cqw;
+    white-space: nowrap;
   }
   .overview .paper-grid > div {
-    gap: 0;
+    gap: 0.35mm;
     border: none;
   }
   .overview .paper-grid b {
-    font-size: min(42cqw, 53cqh);
+    font-size: min(38cqw, 46cqh);
+    line-height: 1;
   }
   .overview .paper-grid span {
-    font-size: min(27cqw, 34cqh);
+    font-size: min(24cqw, 28cqh);
+    line-height: 1;
   }
   .overview .paper-grid svg {
     width: 20cqw;
