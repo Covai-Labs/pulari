@@ -154,14 +154,28 @@ with sync_playwright() as p:
     for date, month, season in [
         ('2027-04-14', 'Chithirai', 'Early summer'),
         ('2027-05-22', 'Vaikasi', 'Early summer'),
+        ('2027-06-24', 'Aani', 'High summer'),
+        ('2027-07-24', 'Aadi', 'High summer'),
         ('2027-08-24', 'Aavani', 'Rainy season'),
+        ('2027-09-24', 'Purattasi', 'Rainy season'),
+        ('2027-10-24', 'Aippasi', 'Cool season'),
         ('2027-11-25', 'Karthigai', 'Cool season'),
+        ('2027-12-24', 'Margazhi', 'Early dew'),
+        ('2028-01-24', 'Thai', 'Early dew'),
+        ('2028-02-24', 'Maasi', 'Late dew'),
+        ('2028-03-24', 'Panguni', 'Late dew'),
     ]:
         page.goto(url + '?date=' + date)
+        page.set_viewport_size({'width': 1280, 'height': 960})
         expect(page.locator('.season-name')).to_have_text(season)
         painting = page.locator('.month-painting')
         painting.evaluate('img => img.decode()')
         assert month in painting.evaluate('img => img.currentSrc')
+        page.set_viewport_size({'width': 390, 'height': 844})
+        expect(page.locator('.season-line')).to_have_text(season)
+        painting.evaluate('img => img.decode()')
+        assert month in painting.evaluate('img => img.currentSrc')
+    page.goto(url + '?date=2027-11-25')
     page.locator('.num-pref').click()
     page.get_by_label('Show monthly paintings').uncheck()
     page.reload()

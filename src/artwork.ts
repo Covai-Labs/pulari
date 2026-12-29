@@ -7,8 +7,16 @@ const files = import.meta.glob<string>("./art/*.webp", {
 const focus: Record<string, string> = {
   Chithirai: "46% 84%",
   Vaikasi: "44% 74%",
+  Aani: "65% 55%",
+  Aadi: "45% 48%",
   Aavani: "65% 93%",
+  Purattasi: "56% 64%",
+  Aippasi: "39% 72%",
   Karthigai: "38% 59%",
+  Margazhi: "48% 92%",
+  Thai: "47% 78%",
+  Maasi: "65% 80%",
+  Panguni: "40% 60%",
 };
 
 export function artwork(index: number) {
