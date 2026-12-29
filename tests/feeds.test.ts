@@ -5,7 +5,7 @@ import { generateFeeds } from "../packages/ical";
 test("subscriptions cover five civil years with unique IDs and folded Tamil text", () => {
   const data = generateFeeds(new Date("2026-12-29T00:00:00Z"));
   const ids = new Set<string>();
-  assert.equal(data.size, 5);
+  assert.equal(data.size, 6);
   for (const [name, ics] of data) {
     assert.ok(ics.endsWith("END:VCALENDAR\r\n"));
     for (const line of ics.split("\r\n"))
@@ -16,7 +16,11 @@ test("subscriptions cover five civil years with unique IDs and folded Tamil text
       ids.add(key);
     }
     assert.ok(keys.length > 0);
-    if (name === "dates" || name === "months") {
+    if (name === "holidays") {
+      assert.equal(keys.length, 46);
+      assert.equal(ics.match(/DTSTART;VALUE=DATE:20270815/g)?.length, 2);
+      assert.doesNotMatch(ics, /DTSTART;VALUE=DATE:202[67]0401/);
+    } else if (name === "dates" || name === "months") {
       assert.equal(keys.length, name === "dates" ? 1826 : 60);
       assert.ok(
         ics.includes(

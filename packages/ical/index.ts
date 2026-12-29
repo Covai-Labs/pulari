@@ -1,4 +1,4 @@
-import { english, tamil, shift, toTamilDate, events } from "../core";
+import { holidays, english, tamil, shift, toTamilDate, events } from "../core";
 import { feeds, feedIds, type Feed } from "./catalog";
 
 const compact = (iso: string) => iso.replaceAll("-", "");
@@ -68,6 +68,13 @@ export function generateFeeds(now: Date) {
     ];
     add("dates", iso, title, dt);
     if (day === 1) add("months", iso, title, dt);
+  }
+  for (const h of holidays) {
+    if (h.banksOnly) continue;
+    add("holidays", h.year + "-" + h.id, h.names.join(" · "), [
+      "DTSTART;VALUE=DATE:" + compact(h.date),
+      "DTEND;VALUE=DATE:" + compact(shift(h.date, 1)),
+    ]);
   }
   for (const e of events(from, to, ["UTC", "", 0, 0, "UTC"], "global")) {
     if (e.type === "first" || e.type === "third") continue;

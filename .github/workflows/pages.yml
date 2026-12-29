@@ -10,10 +10,17 @@ on:
 permissions:
   contents: read
 
+# Queue main builds before testing so a slow older build cannot publish last.
+concurrency:
+  group: pulari-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    outputs:
+      feed_digest: ${{ steps.digest.outputs.value }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -24,13 +31,18 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: python3 -m unittest discover -s tests
       - run: npm run validate
       - run: npm run build
-      - name: Browser and offline checks
+      - name: Check built calendars, browser and offline use
         run: |
           python3 -m venv "$RUNNER_TEMP/calendar"
-          "$RUNNER_TEMP/calendar/bin/pip" install playwright==1.56.0
+          "$RUNNER_TEMP/calendar/bin/pip" install playwright==1.56.0 icalendar==7.3.3
+          "$RUNNER_TEMP/calendar/bin/python" tests/check_feeds.py
           "$RUNNER_TEMP/calendar/bin/python" tests/browser.py
+      - name: Fingerprint verified feeds
+        id: digest
+        run: echo "value=$(cat dist/feeds/*.ics | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
@@ -40,14 +52,38 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: check
     permissions:
+      contents: read
       pages: write
       id-token: write
     runs-on: ubuntu-latest
-    concurrency: pages
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Skip superseded builds, including manual reruns
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [[ "$head" == "$GITHUB_SHA" ]]; then echo "current=true" >> "$GITHUB_OUTPUT"; fi
       - name: Deploy
+        if: steps.latest.outputs.current == 'true'
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Verify deployed feeds against tested artifacts
+        if: steps.latest.outputs.current == 'true'
+        timeout-minutes: 4
+        env:
+          SITE: ${{ steps.deployment.outputs.page_url }}
+          EXPECTED: ${{ needs.check.outputs.feed_digest }}
+        run: |
+          set -eo pipefail
+          for attempt in {1..8}; do
+            if actual=$(curl -fsSL --max-time 15 --fail-early "${SITE%/}/feeds/{dates,eclipses,holidays,months,moon,seasons}.ics?rev=$GITHUB_SHA" | sha256sum | cut -d' ' -f1) && [[ "$actual" == "$EXPECTED" ]]; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Published calendar feeds differ from the checked build"
+          exit 1
