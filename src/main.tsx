@@ -1,5 +1,8 @@
+import { artwork, seasonInk } from "./artwork";
+import { seasonForMonth } from "../packages/core/seasons";
+
 import { Capacitor } from "@capacitor/core";
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useEffect, useRef, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Flag,
@@ -102,7 +105,15 @@ function linkedDate() {
   const iso = new URLSearchParams(location.search).get("date");
   return iso && isSupportedDate(iso) ? iso : null;
 }
+const compact = matchMedia("(max-width: 855px)");
+function watchLayout(update: () => void) {
+  compact.addEventListener("change", update);
+  return () => compact.removeEventListener("change", update);
+}
+
 function App() {
+  const narrow = useSyncExternalStore(watchLayout, () => compact.matches);
+  const [paintings, setPaintings] = useState(() => saved("paintings", true));
   const [ta, language] = useState(() => saved("ta", true));
   const [trad, setTrad] = useState(() => saved("trad", false));
   const [numeralStyle, setNumeralStyle] = useState<NumeralStyle>(() =>
@@ -146,6 +157,20 @@ function App() {
     first = months[m][0],
     after = months[m + 1][0],
     end = shift(after, -1);
+  const season = seasonForMonth(m);
+  const art = paintings ? artwork(m) : undefined;
+  const painting = art && (
+    <img
+      className="month-painting"
+      alt=""
+      src={art.mobile}
+      srcSet={art.mobile + " 648w, " + art.desktop + " 1080w"}
+      sizes="(max-width: 855px) 95vw, 400px"
+      decoding="async"
+      key={m}
+      style={{ objectPosition: art.position }}
+    />
+  );
   const [panel, open] = useState<
     | "city"
     | "custom"
@@ -280,7 +305,9 @@ function App() {
     selectedHolidays.length > 0 && selectedHolidays.every((h) => h.banksOnly);
   const nextHolidays = useMemo(() => nextHolidaysAfter(date), [date]);
   const nextHoliday = nextHolidays[0] ?? null;
-  const nextHolidayLabel = nextHolidays.map((h) => h.names[ta ? 0 : 1]).join(" · ");
+  const nextHolidayLabel = nextHolidays
+    .map((h) => h.names[ta ? 0 : 1])
+    .join(" · ");
   const yearHasHolidayData = holidayYears.includes(year as HolidayYear);
   const openHolidays = () => {
     const targetYear =
@@ -443,8 +470,15 @@ function App() {
         </div>
       </header>
       <main className="wrap">
-        <div className="columns">
+        <div
+          className="columns"
+          style={{ "--season": seasonInk(m) } as React.CSSProperties}
+        >
           <section className="calendar card">
+            {narrow && painting}
+            {narrow && (
+              <div className="season-line">{t(season.ta, season.en)}</div>
+            )}
             <div className="row toolbar">
               <div>
                 <button
@@ -502,7 +536,9 @@ function App() {
                   const hs = holidaysOn(iso);
                   const hasPublic = hs.some((h) => !h.banksOnly);
                   const bankOnly = hs.length > 0 && !hasPublic;
-                  const holiday = hs.map((h) => h.names[ta ? 0 : 1]).join(" · ");
+                  const holiday = hs
+                    .map((h) => h.names[ta ? 0 : 1])
+                    .join(" · ");
                   const markers = list.filter((e) => e.date === iso);
                   return (
                     <button
@@ -547,9 +583,7 @@ function App() {
                       {hs.length > 0 && (
                         <i
                           className={
-                            bankOnly
-                              ? "holiday-mark bank-only"
-                              : "holiday-mark"
+                            bankOnly ? "holiday-mark bank-only" : "holiday-mark"
                           }
                           aria-hidden="true"
                         />
@@ -634,7 +668,14 @@ function App() {
             </div>
           </section>
           <aside className="card" aria-live="polite">
-            <div className="art">
+            {!narrow && painting}
+            <div className={art || !paintings ? "art caption" : "art"}>
+              <b
+                className="season-name"
+                title={t(season.description.ta, season.description.en)}
+              >
+                {t(season.ta, season.en)}
+              </b>
               <span>{fmt(date, { weekday: "long" })}</span>
               <h2 aria-label={names[m % 12] + " " + tamilDay(date)}>
                 {sym("௴", "மாதம் (௴)")}
@@ -798,9 +839,7 @@ function App() {
             ))}
             {failed ? (
               <div className="city-error">
-                <p>
-                  {t("நகரப் பட்டியல் கிடைக்கவில்லை", "City index unavailable")}
-                </p>
+                <p>{t("நகரப் பட்டியல் கிடைக்கவில்லை", "City index unavailable")}</p>
                 <button className="retry-btn" onClick={loadCities}>
                   {t("மீண்டும் முயல்க", "Retry")}
                 </button>
@@ -857,6 +896,17 @@ function App() {
                 <option value="ta">தமிழ்</option>
                 <option value="en">English</option>
               </select>
+            </label>
+            <label className="toggle">
+              <input
+                type="checkbox"
+                checked={paintings}
+                onChange={(e) => {
+                  setPaintings(e.target.checked);
+                  save("paintings", e.target.checked);
+                }}
+              />
+              {t("மாத ஓவியங்களைக் காட்டு", "Show monthly paintings")}
             </label>
             <div className="num-sample">
               <small>{t("மாதிரித் தேதி", "Sample date")}</small>
@@ -1043,9 +1093,7 @@ function App() {
                     <span>
                       {h.names[ta ? 0 : 1]}
                       {isNextDate && (
-                        <em className="badge">
-                          {t("அடுத்தது", "Next")}
-                        </em>
+                        <em className="badge">{t("அடுத்தது", "Next")}</em>
                       )}
                     </span>
                   </button>
