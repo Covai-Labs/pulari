@@ -283,12 +283,8 @@ function App() {
   const nextHolidayLabel = nextHolidays.map((h) => h.names[ta ? 0 : 1]).join(" · ");
   const yearHasHolidayData = holidayYears.includes(year as HolidayYear);
   const openHolidays = () => {
-    const remainingInYear = holidays.some(
-      (h) => h.year === year && h.date >= date,
-    );
     const targetYear =
-      (remainingInYear && (year as HolidayYear)) ||
-      nextHoliday?.year ||
+      nextHoliday?.year ??
       (yearHasHolidayData
         ? (year as HolidayYear)
         : holidayYears[holidayYears.length - 1]);

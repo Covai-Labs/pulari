@@ -500,6 +500,18 @@ select {
     display: grid;
     grid-template-columns: 36% 1fr;
   }
+  aside.card > .next-holiday {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  aside.card > .art {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  aside.card > .details {
+    grid-column: 2;
+    grid-row: 2;
+  }
   .art {
     height: auto;
     background-size: auto 100%;
@@ -613,9 +625,6 @@ select {
   }
   .legend button {
     gap: 4px;
-  }
-  .tools {
-    grid-template-columns: repeat(2, 1fr);
   }
   aside.card {
     display: block;
@@ -766,6 +775,11 @@ dialog label.pref-row select {
   border-top: 1px solid var(--line);
   font-size: 13px;
   font-weight: 600;
+}
+@media (max-width: 620px) {
+  .tools {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 .tools button {
   flex-direction: column;

@@ -196,6 +196,9 @@
   }
   .paper-grid .holiday b {
     font-size: min(26cqw, 40cqh);
+    text-decoration: underline solid;
+    text-decoration-thickness: 0.35mm;
+    text-underline-offset: 0.6mm;
   }
   .paper-grid .bank-only b {
     text-decoration: underline dotted;
