@@ -287,7 +287,7 @@ function App() {
       .map((h) => h.names[ta ? 0 : 1])
       .join(" · ");
   const selectedHoliday = holidayText(date);
-  const feedLabel = t("நாட்காட்டி சந்தா", "Subscribe");
+  const feedLabel = t("நாட்காட்டியில் சேர்", "Subscribe");
   const shareLabel = t("பகிர்", "Share date");
   const dateLink = new URL("?date=" + date, location.href).href;
   const dateText =
@@ -801,7 +801,7 @@ function App() {
         <Modal title={feedLabel} close={close}>
           <p>
             {t(
-              "தானாகப் புதுப்பிக்க, இணைப்பை நகலெடுத்து உங்கள் நாட்காட்டியில் சந்தா சேர்க்கவும். பதிவிறக்கிய கோப்பு தானாகப் புதுப்பிக்கப்படாது.",
+              "தானாகப் புதுப்பிக்க, இணைப்பை நகலெடுத்து உங்கள் நாட்காட்டியில் இணைக்கவும். பதிவிறக்கிய கோப்பு தானாகப் புதுப்பிக்கப்படாது.",
               "Copy a URL and subscribe in your calendar app for updates. Download an ICS file for a one-time import.",
             )}
           </p>
