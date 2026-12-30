@@ -117,6 +117,11 @@ export const docPages: DocPage[] = [
           "Public, bilingual iCalendar feeds covering the previous, current, and next three UTC calendar years. Paste any URL into your calendar app or download a snapshot when online.",
         ],
         links: [
+          {
+            label: "All events (combined feed)",
+            href: `${site}/feeds/all.ics`,
+            note: "Daily Tamil dates, holidays, full/new moons, eclipses, and seasons (no duplicates).",
+          },
           { label: "Daily Tamil dates", href: `${site}/feeds/dates.ics` },
           { label: "Month beginnings", href: `${site}/feeds/months.ics` },
           {

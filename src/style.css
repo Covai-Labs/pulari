@@ -1114,6 +1114,21 @@ button.primary:hover:not(:disabled) {
   padding-top: 12px;
   font-size: 14px;
 }
+.feed-all {
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-block: 12px 4px;
+}
+.feed-group-title {
+  margin: 18px 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
 .feed b {
   width: 100%;
 }
