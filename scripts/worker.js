@@ -35,9 +35,26 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(
     (async () => {
       const cache = await caches.open(current);
+      let target = e.request;
+      if (e.request.mode === "navigate") {
+        const url = new URL(e.request.url);
+        const rel = url.pathname.slice(new URL(self.registration.scope).pathname.length);
+        const slug = rel.replace(/\/$/, "");
+        if (/^(methods|datasets|privacy|terms)$/.test(slug)) {
+          if (!rel.endsWith("/")) {
+            url.pathname += "/";
+            return Response.redirect(url.href, 301);
+          }
+          target = slug + "/index.html";
+        } else if (/^(methods|datasets|privacy|terms)\/index\.html$/.test(rel)) {
+          target = rel;
+        } else {
+          target = "index.html";
+        }
+      }
       return (
         (await cache.match(
-          e.request.mode === "navigate" ? "index.html" : e.request,
+          target,
           // Vite varies responses by Origin. Module loads may send it even
           // when the precache fetch didn't. Only hashed static assets are invariant.
           { ignoreVary: e.request.url.startsWith(self.registration.scope + "assets/") },

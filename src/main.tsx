@@ -21,6 +21,7 @@ import {
   CalendarDays,
   Printer,
   Search,
+  Settings,
   Orbit,
   Eclipse,
   Globe2,
@@ -63,11 +64,13 @@ import { CopyButton } from "./CopyButton";
 import { PrintCalendar } from "./PrintCalendar";
 import { Modal } from "./Modal";
 import { Converter } from "./Converter";
+import { docBySlug, docPages, type DocSlug } from "./docs";
 import { Moon } from "./Moon";
 import "@fontsource-variable/noto-sans-tamil";
 import "@fontsource-variable/noto-serif-tamil";
 import "./style.css";
 
+type ThemePref = "system" | "light" | "dark";
 const isNative = Capacitor.isNativePlatform();
 const publicBase = isNative ? "https://pulari.covai.org/" : undefined;
 const localNames: Record<string, string> = {
@@ -114,6 +117,10 @@ function watchLayout(update: () => void) {
 function App() {
   const narrow = useSyncExternalStore(watchLayout, () => compact.matches);
   const [paintings, setPaintings] = useState(() => saved("paintings", true));
+  const [theme, setTheme] = useState<ThemePref>(() => {
+    const v = saved<string>("theme", "system");
+    return v === "light" || v === "dark" ? v : "system";
+  });
   const [ta, language] = useState(() => saved("ta", true));
   const [trad, setTrad] = useState(() => saved("trad", false));
   const [numeralStyle, setNumeralStyle] = useState<NumeralStyle>(() =>
@@ -189,6 +196,11 @@ function App() {
     | "year"
     | null
   >(null);
+  const [docSlug, setDocSlug] = useState<DocSlug>("methods");
+  const openDoc = (slug: DocSlug) => {
+    setDocSlug(slug);
+    open("info");
+  };
   const close = () => open(null);
   const closeLabel = t("மூடு", "Close");
   const [query, search] = useState("");
@@ -237,6 +249,20 @@ function App() {
   useEffect(() => {
     save("weekStart", weekStart);
   }, [weekStart]);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    save("theme", theme);
+    const mq = matchMedia("(prefers-color-scheme: dark)");
+    const syncMeta = () => {
+      const dark = theme === "dark" || (theme === "system" && mq.matches);
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute("content", dark ? "#101620" : "#15294a");
+    };
+    syncMeta();
+    mq.addEventListener("change", syncMeta);
+    return () => mq.removeEventListener("change", syncMeta);
+  }, [theme]);
   function choose(c: City) {
     setCity(c);
     save("city", c);
@@ -439,16 +465,6 @@ function App() {
           </div>
           <nav>
             <button
-              onClick={() => {
-                search("");
-                open("city");
-              }}
-            >
-              <MapPin />
-              {display(city)}
-              <ChevronDown size={15} />
-            </button>
-            <button
               className="lang"
               onClick={() => language(!ta)}
               aria-label={t("Switch to English", "தமிழிற்கு மாற்று")}
@@ -458,20 +474,11 @@ function App() {
             </button>
             <button
               className="num-pref"
-              aria-label={t(
-                "மொழி மற்றும் எண் அமைப்புகள்",
-                "Language and numeral settings",
-              )}
-              title={t("எண் அமைப்புகள்", "Numeral settings")}
+              aria-label={t("அமைப்புகள்", "Settings")}
+              title={t("அமைப்புகள்", "Settings")}
               onClick={() => open("lang")}
             >
-              {ta ? "௧௨" : "12"}
-            </button>
-            <button
-              aria-label={t("தகவல்", "About")}
-              onClick={() => open("info")}
-            >
-              <Info />
+              <Settings />
             </button>
           </nav>
         </div>
@@ -654,7 +661,7 @@ function App() {
               {t("விடுமுறை", "Holiday")}
               <i className="legend-corner bank-only" aria-hidden="true" />
               {t("வங்கி மட்டும்", "Banks only")}
-              <button onClick={() => open("info")}>
+              <button onClick={() => openDoc("methods")}>
                 <Info />
                 {t("கணக்கீடு", "Method")}
               </button>
@@ -812,9 +819,21 @@ function App() {
         <footer className="row">
           <span>
             {offline && t("இணையமின்றி இயங்கும் · ", "Offline ready · ")}
-            <a href={repo}>AGPL-3.0</a>
+            <a href={repo}>AGPL-3.0</a> ·{" "}
+            <a href="https://www.geonames.org/">GeoNames · CC BY</a>
           </span>
-          <a href="https://www.geonames.org/">GeoNames · CC BY</a>
+          <span className="footer-links">
+            {docPages.map((p) => (
+              <button
+                key={p.slug}
+                type="button"
+                className="link-btn"
+                onClick={() => openDoc(p.slug)}
+              >
+                {p.navLabel}
+              </button>
+            ))}
+          </span>
         </footer>
       </main>
       <PrintCalendar
@@ -901,11 +920,25 @@ function App() {
       )}
       {panel === "lang" && (
         <Modal
-          title={t("மொழி மற்றும் எண் அமைப்புகள்", "Language and numerals")}
+          title={t("அமைப்புகள்", "Settings")}
           close={close}
           closeLabel={closeLabel}
         >
           <div className="prefs">
+            <div className="pref-row pref-action">
+              <span>{t("நகரம்", "City")}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  search("");
+                  open("city");
+                }}
+              >
+                <MapPin size={15} />
+                {display(city)}
+                <ChevronRight size={15} />
+              </button>
+            </div>
             <label className="pref-row">
               {t("மொழி", "Language")}
               <select
@@ -914,6 +947,20 @@ function App() {
               >
                 <option value="ta">தமிழ்</option>
                 <option value="en">English</option>
+              </select>
+            </label>
+            <label className="pref-row">
+              {t("தோற்றம்", "Theme")}
+              <select
+                value={theme}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setTheme(v === "light" || v === "dark" ? v : "system");
+                }}
+              >
+                <option value="system">{t("சாதன அமைப்பு", "System")}</option>
+                <option value="light">{t("வெளிர்", "Light")}</option>
+                <option value="dark">{t("இருண்ட", "Dark")}</option>
               </select>
             </label>
             <label className="pref-row">
@@ -986,6 +1033,20 @@ function App() {
                 </select>
               </label>
             )}
+          </div>
+          <div className="settings-docs">
+            <small>{t("ஆவணங்கள்", "Docs & legal")}</small>
+            <div className="doc-links-row">
+              {docPages.map((p) => (
+                <button
+                  key={p.slug}
+                  type="button"
+                  onClick={() => openDoc(p.slug)}
+                >
+                  {p.navLabel}
+                </button>
+              ))}
+            </div>
           </div>
         </Modal>
       )}
@@ -1236,61 +1297,94 @@ function App() {
           <div className="annual">{annual.map(eventCard)}</div>
         </Modal>
       )}
-      {panel === "info" && (
-        <Modal
-          close={close}
-          closeLabel={closeLabel}
-          title={t("கணக்கீடு", "How dates work")}
-        >
-          <p>
-            {t(
-              "தமிழ் மாதம் சென்னையின் சூரிய மறைவை அடிப்படையாகக் கொண்டது. சூரியன் அடுத்த 30° எல்லையை மறைவிற்கு முன் கடந்தால் அன்றே மாதம் தொடங்கும். இல்லையெனில் மறுநாள் தொடங்கும்.",
-              "Tamil dates use Chennai as a fixed reference. Each 30° Lahiri sidereal solar crossing starts a month that day if before sunset, otherwise the following day.",
-            )}
-          </p>
-          <b>
-            {names[m % 12]} 1 · {first}
-          </b>
-          <p>
-            {months[m][1].slice(0, 10)} · IST
-            <br />
-            {t("சூரியப் பெயர்ச்சி", "Solar crossing")} {months[m][1].slice(11, 19)}
-            <br />
-            {t("சூரிய மறைவு", "Sunset")} {months[m][2].slice(11, 19)}
-            {Math.abs(Date.parse(months[m][1]) - Date.parse(months[m][2])) <
-              300000 && (
-              <>
-                <br />
-                {t(
-                  "மறைவுக்கு 5 நிமிடங்களுக்குள் பெயர்ச்சி. கணக்கீட்டு முறையைப் பொறுத்துத் தேதி மாறலாம்.",
-                  "Crossing within five minutes of sunset. A different sunset rule could change this date.",
-                )}
-              </>
-            )}
-          </p>
-          <p>
-            {t(
-              "நகரத்திற்கு ஏற்ப வானியல் நேரங்கள் மாறும். நிலவின் ஒளிர்வு உள்ளூர் நாளின் நடுப்பகுதிக்குரியது. நிகழ்வு இல்லாதபோது — காட்டப்படும்.",
-              "City selection changes sky times. Moon illumination is for the midpoint of the local day. A dash means no rise or set on that date.",
-            )}
-          </p>
-          <p>
-            {t(
-              `கணிக்கப்பட்ட வரம்பு: ${minDate} முதல் 14 ஏப்ரல் 2101 (${maxDate}) வரை. அரசு நாட்காட்டியிலிருந்து வேறுபடலாம்.`,
-              `Calculated range: ${minDate} to 14 April 2101 (${maxDate}). Published calendars may differ.`,
-            )}{" "}
-            <a
-              href={`${repo}/blob/main/validation/OPEN_ISSUES.md`}
-              target={isNative ? undefined : "_blank"}
-              rel="noreferrer"
-            >
-              {t("சரிபார்ப்புக் குறிப்புகள்", "Validation notes")}
-            </a>
-          </p>
-          <a href={repo}>GitHub · AGPL-3.0</a> ·{" "}
-          <a href="./licenses.txt">Licenses</a>
-        </Modal>
-      )}
+      {panel === "info" && (() => {
+        const doc = docBySlug[docSlug];
+        const standaloneUrl = (publicBase ?? "./") + doc.slug + "/";
+        return (
+          <Modal title="Docs & Legal" close={close} closeLabel={closeLabel}>
+            <div className="doc-tabs" role="group" aria-label="Documentation">
+              {docPages.map((p) => (
+                <button
+                  key={p.slug}
+                  type="button"
+                  aria-pressed={p.slug === docSlug}
+                  onClick={() => setDocSlug(p.slug)}
+                >
+                  {p.navLabel}
+                </button>
+              ))}
+            </div>
+            <div className="doc-body" lang="en">
+              <h3>{doc.title}</h3>
+              <p className="doc-summary">{doc.summary}</p>
+              {doc.slug === "methods" && (
+                <div className="doc-live">
+                  <b>
+                    {names[m % 12]} 1 · {first}
+                  </b>
+                  <p>
+                    {months[m][1].slice(0, 10)} · IST
+                    <br />
+                    Solar crossing {months[m][1].slice(11, 19)}
+                    <br />
+                    Sunset {months[m][2].slice(11, 19)}
+                    {Math.abs(
+                      Date.parse(months[m][1]) - Date.parse(months[m][2]),
+                    ) < 300000 && (
+                      <>
+                        <br />
+                        Crossing within five minutes of sunset. A different
+                        sunset rule could change this date.
+                      </>
+                    )}
+                  </p>
+                </div>
+              )}
+              {doc.sections.map((s) => (
+                <div key={s.heading} className="doc-section">
+                  <h4>{s.heading}</h4>
+                  {s.paragraphs?.map((text) => (
+                    <p key={text}>{text}</p>
+                  ))}
+                  {s.list && (
+                    <ul>
+                      {s.list.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {s.links && (
+                    <ul className="doc-links">
+                      {s.links.map((link) => (
+                        <li key={link.href}>
+                          <a
+                            href={link.href}
+                            target={isNative ? undefined : "_blank"}
+                            rel="noreferrer"
+                          >
+                            {link.label}
+                          </a>
+                          {link.note && <span> — {link.note}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ))}
+              <p className="doc-meta">
+                Updated {doc.updated} ·{" "}
+                <a
+                  href={standaloneUrl}
+                  target={isNative ? undefined : "_blank"}
+                  rel="noreferrer"
+                >
+                  Open standalone page
+                </a>
+              </p>
+            </div>
+          </Modal>
+        );
+      })()}
     </>
   );
 }

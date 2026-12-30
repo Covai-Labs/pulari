@@ -35,6 +35,10 @@ const files = [
   "sun.svg",
   "icon-192.png",
   "icon-512.png",
+  "methods/index.html",
+  "datasets/index.html",
+  "privacy/index.html",
+  "terms/index.html",
   ...readdirSync("dist/assets").map((f) => "assets/" + f),
 ];
 const hash = createHash("sha256");

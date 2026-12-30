@@ -2,13 +2,76 @@
   box-sizing: border-box;
 }
 :root {
+  color-scheme: light;
   font-family: "Noto Sans Tamil Variable", sans-serif;
-  color: #182c49;
-  background: #f6f5f0;
+  --bg: #f6f5f0;
+  --surface: #ffffff;
+  --surface-subtle: #f5f6f7;
+  --surface-hover: #edf0f4;
+  --surface-cell: #fafaf8;
+  --ink: #182c49;
   --line: #e5e5e2;
+  --border: #dadfe5;
   --muted: #586982;
   --blue: #193455;
+  --blue-hover: #29466f;
+  --blue-contrast: #ffffff;
+  --sun-ink: #b34d37;
+  --accent-soft: #eef3fa;
+  --holiday-bg: #fff6e8;
+  --holiday-hover: #ffedd2;
+  --holiday-ink: #763716;
+  --holiday-detail-bg: #fff1df;
+  --holiday-detail-border: #f0d7b5;
   --serif: "Noto Serif Tamil Variable", serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101620;
+  --surface: #18212f;
+  --surface-subtle: #202b3d;
+  --surface-hover: #263348;
+  --surface-cell: #151d2a;
+  --ink: #e7edf5;
+  --line: #2a3648;
+  --border: #35445a;
+  --muted: #9eb0c7;
+  --blue: #8cb7ef;
+  --blue-hover: #a6c8f5;
+  --blue-contrast: #0f1826;
+  --sun-ink: #f08f76;
+  --accent-soft: #22324a;
+  --holiday-bg: #2e2116;
+  --holiday-hover: #3b2a1c;
+  --holiday-ink: #f6c28f;
+  --holiday-detail-bg: #2e2116;
+  --holiday-detail-border: #5c3c22;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #101620;
+    --surface: #18212f;
+    --surface-subtle: #202b3d;
+    --surface-hover: #263348;
+    --surface-cell: #151d2a;
+    --ink: #e7edf5;
+    --line: #2a3648;
+    --border: #35445a;
+    --muted: #9eb0c7;
+    --blue: #8cb7ef;
+    --blue-hover: #a6c8f5;
+    --blue-contrast: #0f1826;
+    --sun-ink: #f08f76;
+    --accent-soft: #22324a;
+    --holiday-bg: #2e2116;
+    --holiday-hover: #3b2a1c;
+    --holiday-ink: #f6c28f;
+    --holiday-detail-bg: #2e2116;
+    --holiday-detail-border: #5c3c22;
+  }
 }
 body,
 h1,
@@ -46,7 +109,7 @@ a:focus-visible {
   outline-offset: -3px;
 }
 button:hover:not(:disabled) {
-  background: #edf0f4;
+  background: var(--surface-hover);
 }
 a {
   color: inherit;
@@ -82,7 +145,7 @@ dialog label,
   justify-content: space-between;
 }
 header {
-  background: #fff;
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
 header .wrap {
@@ -124,8 +187,8 @@ nav button:first-child {
 .card,
 .event,
 dialog {
-  background: white;
-  border: 1px solid #e5e3db;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 20px;
   box-shadow: 0 3px 9px #302a1605;
   overflow: hidden;
@@ -152,7 +215,7 @@ h1 {
 }
 .actions button,
 .horizon .row button {
-  border: 1px solid #dadfe5;
+  border: 1px solid var(--border);
   height: 39px;
   min-width: 39px;
   font-size: 14px;
@@ -168,10 +231,10 @@ h1 {
   grid-template-columns: repeat(7, 1fr);
 }
 .week {
-  background: #f5f6f7;
+  background: var(--surface-subtle);
   border-top: 1px solid var(--line);
   text-align: center;
-  color: #53637a;
+  color: var(--muted);
   font-size: 13px;
   font-weight: 600;
   padding: 13px 0 10px;
@@ -183,12 +246,12 @@ h1 {
   padding-block: 1px;
 }
 .empty {
-  background: #fafaf8;
+  background: var(--surface-cell);
 }
 .cell {
   border-radius: 0;
   position: relative;
-  background: white;
+  background: var(--surface);
   min-height: 75px;
   flex-direction: column;
   align-items: flex-start;
@@ -201,12 +264,12 @@ h1 {
   font-size: 23px;
 }
 .cell small {
-  color: #65748a;
+  color: var(--muted);
   font-size: 13px;
 }
 .cell.sun b,
 .week span.sun {
-  color: #b34d37;
+  color: var(--sun-ink);
 }
 .cell[aria-current] {
   box-shadow: inset 0 0 0 2px #d99835;
@@ -227,7 +290,7 @@ h1 {
 }
 .cell[aria-pressed="true"] b,
 .cell[aria-pressed="true"] small {
-  color: white;
+  color: var(--blue-contrast);
 }
 .markers {
   position: absolute;
@@ -315,7 +378,7 @@ small {
 }
 .stats span {
   font-size: 13px;
-  color: #51617a;
+  color: var(--muted);
   gap: 7px;
 }
 .stats svg.lucide,
@@ -333,8 +396,8 @@ small {
 }
 .strip {
   padding: 12px;
-  background: #fff5df;
-  color: #7c4c10;
+  background: var(--holiday-bg);
+  color: var(--holiday-ink);
   border-radius: 10px;
   font-size: 13px;
 }
@@ -376,7 +439,7 @@ h2 {
 .horizon .row button {
   height: 34px;
   padding-inline: 12px;
-  background: #fff;
+  background: var(--surface);
 }
 .events,
 .annual {
@@ -397,7 +460,7 @@ h2 {
 }
 .event.active {
   border-color: #7c8ca1;
-  background: #f4f7fb;
+  background: var(--accent-soft);
 }
 .event b {
   font-size: 14px;
@@ -426,7 +489,7 @@ dialog p {
 }
 .search,
 dialog label {
-  background: #f2f3f6;
+  background: var(--surface-subtle);
   border-radius: 10px;
   padding: 10px;
   margin: 16px 0;
@@ -442,7 +505,7 @@ select {
   margin-left: auto;
   padding: 6px;
   border-radius: 5px;
-  background: white;
+  background: var(--surface);
 }
 .options {
   height: min(50dvh, 390px);
@@ -551,14 +614,12 @@ select {
     vertical-align: middle;
     margin-right: 2px;
   }
-  nav button:first-child svg:last-child,
-  .lang svg,
-  nav button:last-child {
+  .lang svg {
     display: none;
   }
   .lang {
-    border-right: 0;
-    padding: 5px 3px 5px 9px;
+    border-right: 1px solid var(--line);
+    padding: 5px 10px 5px 9px;
   }
   .toolbar {
     padding: 14px 12px;
@@ -680,7 +741,7 @@ select {
 }
 .manual {
   font-size: 14px;
-  color: #325595;
+  color: var(--blue);
   margin-bottom: 8px;
 }
 form label {
@@ -688,18 +749,18 @@ form label {
 }
 form input,
 form select {
-  background: white;
+  background: var(--surface);
   width: 56%;
   min-width: 0;
   border-radius: 5px;
 }
 form button {
   background: var(--blue);
-  color: white;
+  color: var(--blue-contrast);
   padding: 10px 20px;
 }
 form button:hover:not(:disabled) {
-  background: #29466f;
+  background: var(--blue-hover);
 }
 .sym {
   font-family: "Noto Sans Tamil Variable", sans-serif;
@@ -719,7 +780,7 @@ form button:hover:not(:disabled) {
 .prefs {
   margin: 14px 0 18px;
   padding: 10px 12px;
-  background: #f5f6f7;
+  background: var(--surface-subtle);
   border-radius: 10px;
   display: grid;
   gap: 10px;
@@ -745,11 +806,141 @@ dialog label.pref-row {
   border-top: 1px solid var(--line);
 }
 dialog label.pref-row select {
-  background: white;
-  border: 1px solid #dadfe5;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 6px;
   padding: 4px 8px;
-  color: #182c49;
+  color: var(--ink);
+}
+dialog .pref-row.pref-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+dialog .pref-row.pref-action button {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 13px;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.settings-docs {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  display: grid;
+  gap: 8px;
+}
+.settings-docs small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.doc-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.doc-links-row button {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 13px;
+  color: var(--ink);
+}
+.doc-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.doc-tabs button {
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  background: transparent;
+}
+.doc-tabs button[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--accent-soft);
+}
+.doc-body h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+.doc-body .doc-summary {
+  margin: 0 0 14px;
+  color: var(--muted);
+}
+.doc-live {
+  background: var(--surface-subtle);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+.doc-live p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.doc-section {
+  margin-top: 14px;
+}
+.doc-section h4 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+.doc-section p,
+.doc-section ul {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+.doc-section ul {
+  padding-left: 18px;
+}
+.doc-section li {
+  margin-bottom: 5px;
+}
+.doc-links span {
+  color: var(--muted);
+}
+.doc-meta {
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+.footer-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+footer .link-btn {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+footer .link-btn:hover {
+  text-decoration: underline;
+  color: var(--ink, #182c49);
 }
 .planning-row {
   border-top: 1px solid var(--line);
@@ -761,11 +952,11 @@ dialog label.pref-row select {
   padding: 10px 12px;
   font-size: 14px;
   font-weight: 600;
-  color: #763716;
-  background: #fff6e8;
+  color: var(--holiday-ink);
+  background: var(--holiday-bg);
 }
 .planning-row button:hover:not(:disabled) {
-  background: #ffedd2;
+  background: var(--holiday-hover);
 }
 .tools {
   display: grid;
@@ -792,7 +983,7 @@ dialog label.pref-row select {
   align-items: center;
   justify-content: space-between;
   padding: 10px 12px;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 8px;
 }
@@ -810,7 +1001,7 @@ dialog label.pref-row select {
 }
 .retry-btn {
   background: var(--blue);
-  color: white;
+  color: var(--blue-contrast);
   padding: 8px 16px;
   font-size: 13px;
   font-weight: 600;
@@ -835,7 +1026,7 @@ dialog label.pref-row select {
   gap: 12px;
   padding: 14px 20px;
   border-bottom: 1px solid var(--line);
-  background: #fff9f0;
+  background: var(--holiday-bg);
   border-radius: 0;
 }
 .next-holiday > div {
@@ -845,7 +1036,7 @@ dialog label.pref-row select {
 .next-holiday small {
   display: block;
   font-size: 12px;
-  color: #763716;
+  color: var(--holiday-ink);
   font-weight: 600;
 }
 .next-holiday b {
@@ -869,7 +1060,7 @@ dialog label.pref-row select {
 .converter input {
   width: auto;
   margin-left: auto;
-  background: white;
+  background: var(--surface);
   border-radius: 5px;
 }
 .converter output {
@@ -881,17 +1072,17 @@ button.primary {
   width: 100%;
   padding: 12px;
   background: var(--blue);
-  color: white;
+  color: var(--blue-contrast);
   margin-top: 16px;
 }
 button.primary:hover:not(:disabled) {
-  background: #30557f;
+  background: var(--blue-hover);
 }
 .copy {
   margin-block: 10px;
 }
 .copy button {
-  background: #edf0f4;
+  background: var(--surface-hover);
   margin-right: 10px;
 }
 .copy textarea {
@@ -937,13 +1128,13 @@ button.primary:hover:not(:disabled) {
   padding: 12px 20px;
   font-size: 14px;
   font-weight: 600;
-  color: #763716;
-  background: #fff1df;
-  border-top: 1px solid #f0d7b5;
+  color: var(--holiday-ink);
+  background: var(--holiday-detail-bg);
+  border-top: 1px solid var(--holiday-detail-border);
 }
 .holiday-detail.bank-only {
-  color: #3e4e63;
-  background: #f2f4f7;
+  color: var(--muted);
+  background: var(--surface-subtle);
   border-top-color: var(--line);
 }
 .holiday-list button {
@@ -961,7 +1152,7 @@ button.primary:hover:not(:disabled) {
   font-style: italic;
 }
 .holiday-list button.next {
-  background: #fff6e8;
+  background: var(--holiday-bg);
   font-weight: 600;
 }
 .holiday-list .badge {
@@ -993,7 +1184,7 @@ button.primary:hover:not(:disabled) {
 .art.caption {
   height: auto;
   padding: 18px 24px;
-  background: color-mix(in srgb, var(--season) 7%, white);
+  background: color-mix(in srgb, var(--season) 12%, var(--surface));
   color: var(--season);
   text-shadow: none;
   border-bottom: 1px solid var(--line);
@@ -1006,6 +1197,22 @@ button.primary:hover:not(:disabled) {
   font-weight: 650;
   color: var(--season);
   padding: 10px 14px 0;
+}
+:root[data-theme="dark"] .art.caption {
+  background: color-mix(in srgb, var(--season) 20%, var(--surface));
+  color: color-mix(in srgb, var(--season) 45%, #eef3fb);
+}
+:root[data-theme="dark"] .season-line {
+  color: color-mix(in srgb, var(--season) 45%, #eef3fb);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .art.caption {
+    background: color-mix(in srgb, var(--season) 20%, var(--surface));
+    color: color-mix(in srgb, var(--season) 45%, #eef3fb);
+  }
+  :root:not([data-theme="light"]) .season-line {
+    color: color-mix(in srgb, var(--season) 45%, #eef3fb);
+  }
 }
 @media (max-width: 855px) {
   .month-painting {
