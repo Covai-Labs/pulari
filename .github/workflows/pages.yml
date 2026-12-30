@@ -80,7 +80,7 @@ jobs:
         run: |
           set -eo pipefail
           for attempt in {1..8}; do
-            if actual=$(curl -fsSL --max-time 15 --fail-early "${SITE%/}/feeds/{dates,eclipses,holidays,months,moon,seasons}.ics?rev=$GITHUB_SHA" | sha256sum | cut -d' ' -f1) && [[ "$actual" == "$EXPECTED" ]]; then
+            if actual=$(curl -fsSL --max-time 15 --fail-early "${SITE%/}/feeds/{all,dates,eclipses,holidays,months,moon,seasons}.ics?rev=$GITHUB_SHA" | sha256sum | cut -d' ' -f1) && [[ "$actual" == "$EXPECTED" ]]; then
               exit 0
             fi
             sleep 10

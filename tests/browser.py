@@ -214,9 +214,9 @@ with sync_playwright() as p:
         page.emulate_media(media='screen')
     page.context.set_offline(False)
     page.get_by_role('button', name='Subscribe', exact=True).click()
-    expect(page.locator('.feed')).to_have_count(6)
+    expect(page.locator('.feed')).to_have_count(7)
     link = page.locator('.feed a').first
-    expect(link).to_have_attribute('href', url + 'feeds/dates.ics')
+    expect(link).to_have_attribute('href', url + 'feeds/all.ics')
     with page.expect_download() as pending:
         link.click()
     assert pending.value.path().read_bytes().startswith(b'BEGIN:VCALENDAR\r\n')
@@ -230,7 +230,7 @@ with sync_playwright() as p:
     assert not shell.evaluate('navigator.serviceWorker.getRegistrations().then(r => r.length)')
     shell.get_by_role('button', name='Subscribe', exact=True).click()
     feed = shell.locator('.feed a').first
-    expect(feed).to_have_attribute('href', 'https://pulari.covai.org/feeds/dates.ics')
+    expect(feed).to_have_attribute('href', 'https://pulari.covai.org/feeds/all.ics')
     assert feed.get_attribute('download') is None
     shell.keyboard.press('Escape')
     shell.get_by_role('button', name='TN holidays').click()
