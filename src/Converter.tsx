@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ArrowUpDown } from "lucide-react";
 import {
   english,
   tamil,
@@ -29,15 +30,19 @@ export function Converter({
   const length = getTamilMonth(yearStart, month).days;
   function change(next: TamilDate) {
     const { days } = getTamilMonth(next.yearStart, next.month);
-    setValue(next);
-    setIso(next.day > days ? "" : toGregorianDate(next));
+    const clamped: TamilDate = { ...next, day: Math.min(next.day, days) };
+    setValue(clamped);
+    setIso(toGregorianDate(clamped));
   }
   return (
     <div className="converter">
-      <label>
-        {t("ஆங்கில தேதி", "Gregorian date")}
+      <div className="converter-group">
+        <span className="converter-heading">
+          {t("ஆங்கில தேதி", "Gregorian date")}
+        </span>
         <input
           type="date"
+          aria-label={t("ஆங்கில தேதி", "Gregorian date")}
           min={minDate}
           max={maxDate}
           value={iso}
@@ -47,62 +52,82 @@ export function Converter({
             if (isSupportedDate(d)) setValue(toTamilDate(d));
           }}
         />
-      </label>
-      <label>
-        {t("சித்திரை தொடங்கும் ஆண்டு", "Year starting in Chithirai")}
-        <select
-          value={yearStart}
-          onChange={(e) => change({ ...value, yearStart: +e.target.value })}
-        >
-          {Array.from({ length: 201 }, (_, i) => (
-            <option key={i} value={1900 + i}>
-              {1900 + i}–{1901 + i}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        {t("தமிழ் மாதம்", "Tamil month")}
-        <select
-          value={month}
-          onChange={(e) => change({ ...value, month: e.target.value })}
-        >
-          {english.map((id, i) => (
-            <option key={id} value={id}>
-              {names[i]}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        {t("தமிழ் நாள்", "Tamil day")}
-        <select
-          value={day}
-          onChange={(e) => change({ ...value, day: +e.target.value })}
-        >
-          {Array.from({ length: Math.max(day, length) }, (_, i) => (
-            <option key={i} disabled={i >= length}>
-              {i + 1}
-            </option>
-          ))}
-        </select>
-      </label>
-      <output>
-        {valid
-          ? names[english.indexOf(month)] +
-            " " +
-            day +
-            " · " +
-            new Date(iso).toLocaleDateString(ta ? "ta-IN" : "en-GB", {
-              dateStyle: "long",
-              timeZone: "UTC",
-            })
-          : t("சரியான தேதியைத் தேர்ந்தெடுக்கவும்", "Choose a valid date") +
-            " (" +
-            minDate +
-            " – " +
-            maxDate +
-            ")"}
+      </div>
+      <div className="converter-swap" aria-hidden="true">
+        <ArrowUpDown size={15} />
+        <span>{t("இருவழி மாற்றம்", "Edit either side")}</span>
+      </div>
+      <div className="converter-group">
+        <span className="converter-heading">
+          {t("தமிழ் தேதி", "Tamil date")}
+        </span>
+        <div className="converter-tamil-grid">
+          <label>
+            {t("மாதம்", "Month")}
+            <select
+              value={month}
+              onChange={(e) => change({ ...value, month: e.target.value })}
+            >
+              {english.map((id, i) => (
+                <option key={id} value={id}>
+                  {names[i]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t("நாள்", "Day")}
+            <select
+              value={day}
+              onChange={(e) => change({ ...value, day: +e.target.value })}
+            >
+              {Array.from({ length }, (_, i) => (
+                <option key={i} value={i + 1}>
+                  {i + 1}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t("ஆண்டு", "Year")}
+            <select
+              value={yearStart}
+              title={t(
+                "சித்திரை தொடங்கும் ஆண்டு",
+                "Year starting in Chithirai",
+              )}
+              onChange={(e) => change({ ...value, yearStart: +e.target.value })}
+            >
+              {Array.from({ length: 201 }, (_, i) => (
+                <option key={i} value={1900 + i}>
+                  {1900 + i}–{String(1901 + i).slice(-2)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </div>
+      <output className="converter-result">
+        {valid ? (
+          <>
+            <b>
+              {names[english.indexOf(month)]} {day}
+            </b>
+            <span>
+              {new Date(iso).toLocaleDateString(ta ? "ta-IN" : "en-GB", {
+                dateStyle: "long",
+                timeZone: "UTC",
+              })}
+            </span>
+          </>
+        ) : (
+          t("சரியான தேதியைத் தேர்ந்தெடுக்கவும்", "Choose a valid date") +
+          " (" +
+          minDate +
+          " – " +
+          maxDate +
+          ")"
+        )}
       </output>
       <button className="primary" disabled={!valid} onClick={() => show(iso)}>
         {t("நாட்காட்டியில் காண்க", "Show in calendar")}
