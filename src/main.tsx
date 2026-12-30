@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
   MapPin,
+  LocateFixed,
   Info,
   Sunrise,
   Sunset,
@@ -65,6 +66,7 @@ import { PrintCalendar } from "./PrintCalendar";
 import { Modal } from "./Modal";
 import { Converter } from "./Converter";
 import { docBySlug, docPages, type DocSlug } from "./docs";
+import { cityForTimezone, nearestCity } from "./location";
 import { Moon } from "./Moon";
 import "@fontsource-variable/noto-sans-tamil";
 import "@fontsource-variable/noto-serif-tamil";
@@ -142,7 +144,9 @@ function App() {
     ) : null;
   const t = (a: string, b: string) => (ta ? a : b);
   const names = ta ? tamil : english;
-  const [city, setCity] = useState(() => saved("city", chennai));
+  const [city, setCity] = useState<City>(
+    () => saved<City | null>("city", null) ?? cityForTimezone(),
+  );
   const zone = city[4];
   const [now, tick] = useState(() => new Date());
   useEffect(() => {
@@ -206,6 +210,9 @@ function App() {
   const [query, search] = useState("");
   const [cities, load] = useState<City[]>([]);
   const [failed, fail] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const [locError, setLocError] = useState("");
+  const locRequestRef = useRef(0);
   const [offline, ready] = useState(false);
   const gridRef = useRef<HTMLDivElement>(null);
   const nextHolidayRef = useRef<HTMLButtonElement>(null);
@@ -220,21 +227,76 @@ function App() {
         .catch(() => {});
     }
   }, []);
-  function loadCities() {
+  function loadCities(): Promise<City[]> {
     fail(false);
-    fetch("./cities.json")
+    return fetch("./cities.json")
       .then((r) => {
         if (!r.ok) throw new Error("Failed to load cities");
-        return r.json();
+        return r.json() as Promise<City[]>;
       })
       .then((data) => {
         load(data);
         fail(false);
+        return data;
       })
-      .catch(() => fail(true));
+      .catch(() => {
+        fail(true);
+        return [];
+      });
+  }
+  async function detectLocation() {
+    if (!("geolocation" in navigator)) {
+      setLocError(
+        t(
+          "இந்தச் சாதனத்தில் இருப்பிட வசதி இல்லை",
+          "Location is unavailable on this device",
+        ),
+      );
+      return;
+    }
+    const requestId = ++locRequestRef.current;
+    setLocating(true);
+    setLocError("");
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        if (locRequestRef.current !== requestId) return;
+        const list = cities.length ? cities : await loadCities();
+        if (locRequestRef.current !== requestId) return;
+        setLocating(false);
+        if (!list.length) {
+          setLocError(
+            t("நகரப் பட்டியல் கிடைக்கவில்லை", "City index unavailable"),
+          );
+          return;
+        }
+        choose(nearestCity(pos.coords.latitude, pos.coords.longitude, list));
+      },
+      (err) => {
+        if (locRequestRef.current !== requestId) return;
+        setLocating(false);
+        setLocError(
+          err.code === err.PERMISSION_DENIED
+            ? t(
+                "இருப்பிட அனுமதி மறுக்கப்பட்டது",
+                "Location permission was denied",
+              )
+            : t(
+                "தற்போதைய இருப்பிடத்தைக் கண்டறிய முடியவில்லை",
+                "Could not determine your location",
+              ),
+        );
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
+    );
   }
   useEffect(() => {
-    if (panel === "city" && !cities.length) loadCities();
+    if (panel === "city") {
+      setLocError("");
+      if (!cities.length) void loadCities();
+    } else {
+      locRequestRef.current++;
+      setLocating(false);
+    }
   }, [panel]);
   useEffect(() => {
     document.documentElement.lang = t("ta", "en");
@@ -264,6 +326,8 @@ function App() {
     return () => mq.removeEventListener("change", syncMeta);
   }, [theme]);
   function choose(c: City) {
+    locRequestRef.current++;
+    setLocating(false);
     setCity(c);
     save("city", c);
     close();
@@ -862,10 +926,32 @@ function App() {
               onChange={(e) => search(e.target.value)}
             />
           </div>
-          <button className="manual" onClick={() => open("custom")}>
-            <MapPin />
-            {t("அட்சரேகை, தீர்க்கரேகை", "Enter coordinates")}
-          </button>
+          <div className="city-actions">
+            <button
+              className="manual"
+              type="button"
+              disabled={locating}
+              onClick={detectLocation}
+            >
+              <LocateFixed />
+              {locating
+                ? t("கண்டறிகிறது…", "Locating…")
+                : t("தற்போதைய இருப்பிடம்", "Use current location")}
+            </button>
+            <button
+              className="manual"
+              type="button"
+              onClick={() => open("custom")}
+            >
+              <MapPin />
+              {t("அட்சரேகை, தீர்க்கரேகை", "Enter coordinates")}
+            </button>
+          </div>
+          {locError && (
+            <p className="loc-error" role="status">
+              {locError}
+            </p>
+          )}
           <div className="options">
             {results.map((c, i) => (
               <button key={i} onClick={() => choose(c)}>

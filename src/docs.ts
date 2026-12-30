@@ -164,7 +164,7 @@ export const docPages: DocPage[] = [
     navLabel: "Privacy",
     title: "Privacy Policy",
     summary:
-      "Pulari is designed to be private and offline-first. No accounts, analytics, ads, or location permissions are used.",
+      "Pulari is designed to be private and offline-first. No accounts, analytics, or ads are used; location access is strictly opt-in and stays on your device.",
     updated: "2026-12-30",
     sections: [
       {
@@ -174,17 +174,17 @@ export const docPages: DocPage[] = [
         ],
       },
       {
-        heading: "On-device preferences",
+        heading: "On-device preferences & optional location",
         paragraphs: [
           "Your selected city, custom coordinates, language, numeral style, week start day, and painting display preference are stored locally on your device using browser local storage. You can clear them at any time through your browser or Android app storage settings.",
-          "Pulari does not request GPS or device location permissions. Sharing a date link includes only the Gregorian date query parameter (for example, ?date=2027-01-15); your city and language are never included.",
+          "On first visit, Pulari picks a default city from your device's time zone (falling back to Chennai) without requesting any permission. If you tap \"Use current location\" in the city picker, your browser or Android device requests location permission to match the nearest city in the bundled index locally on your device. Coordinates are never transmitted, logged, or stored beyond the selected city. Sharing a date link includes only the Gregorian date query parameter (for example, ?date=2027-01-15); your city and language are never included.",
         ],
       },
       {
         heading: "Offline web app & Android permissions",
         paragraphs: [
           "On the web, after the first successful load, a service worker caches the app code, fonts, artwork, and city index on your device so the calendar works offline. Hosting infrastructure (GitHub Pages) may keep standard server access logs when serving web pages or .ics feed downloads.",
-          "The Android app (org.covai.pulari) bundles all calendar data, fonts, and the city index inside the APK and explicitly removes android.permission.INTERNET. External links such as Gazette PDFs, GitHub repositories, and calendar feed downloads open in your system browser only when you tap them.",
+          "The Android app (org.covai.pulari) bundles all calendar data, fonts, and the city index inside the APK and explicitly removes android.permission.INTERNET. Optional location permissions (ACCESS_COARSE_LOCATION and ACCESS_FINE_LOCATION) are requested only when you tap \"Use current location\" to select the nearest bundled city offline. External links such as Gazette PDFs, GitHub repositories, and calendar feed downloads open in your system browser only when you tap them.",
         ],
       },
     ],

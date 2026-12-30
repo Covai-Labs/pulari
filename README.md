@@ -6,7 +6,7 @@
 
 Choose a Tamil month by clicking its name. Select a date to see local sunrise, sunset, daylight duration, moonrise, moonset and illumination. Click the year beside the sky events for eclipses, solstices and equinoxes. Choose a city or enter coordinates and an IANA time zone. Negative coordinates mean south or west.
 
-The interface starts in Tamil with Chennai selected. City and language preferences stay in the browser. No login, analytics, location permission or backend. Wait for the offline indicator in the footer before disconnecting. The app caches its fonts, code and city index. Browser storage can be cleared or evicted.
+The interface starts in Tamil with a default city matched from your device's time zone (falling back to Chennai). City and language preferences stay in the browser. No login, analytics or backend. Location permission is optional and requested only if you tap **Use current location** in the city picker to match the nearest bundled city locally on your device. Wait for the offline indicator in the footer before disconnecting. The app caches its fonts, code and city index. Browser storage can be cleared or evicted.
 
 ## Calculation conventions
 
@@ -97,7 +97,7 @@ CI checks the production ICS files with an independent parser. After deployment,
 
 ## Android
 
-Pulari ships an offline-first Android app (`org.covai.pulari`) built with Capacitor. All calendar data, fonts and the city index are bundled inside the APK, and `android.permission.INTERNET` is explicitly removed. External links (Gazette PDFs and calendar feed downloads) open in the system browser.
+Pulari ships an offline-first Android app (`org.covai.pulari`) built with Capacitor. All calendar data, fonts and the city index are bundled inside the APK, and `android.permission.INTERNET` is explicitly removed. Optional `ACCESS_COARSE_LOCATION` / `ACCESS_FINE_LOCATION` permissions are used solely when you tap **Use current location** in the city picker to pick the nearest bundled city on-device. External links (Gazette PDFs and calendar feed downloads) open in the system browser.
 
 - **Debug builds** use application ID `org.covai.pulari.debug` and are built automatically on every pull request by `.github/workflows/android.yml`. Download the `pulari-debug-apk` artifact and its SHA-256 checksum from the workflow run.
 - **Local build** (requires JDK 21 and Android SDK with API 37):
