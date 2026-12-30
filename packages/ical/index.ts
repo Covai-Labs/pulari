@@ -68,19 +68,28 @@ export function generateFeeds(now: Date) {
       "DTEND;VALUE=DATE:" + compact(shift(iso, 1)),
     ];
     add("dates", iso, title, dt);
+    // Daily dates already include day 1, so only add to `months` separately.
+    add("all", "dates-" + iso, title, dt);
     if (day === 1) add("months", iso, title, dt);
   }
   for (const h of holidays) {
     if (h.banksOnly) continue;
-    add("holidays", h.year + "-" + h.id, h.names.join(" · "), [
+    const key = h.year + "-" + h.id;
+    const title = h.names.join(" · ");
+    const dt = [
       "DTSTART;VALUE=DATE:" + compact(h.date),
       "DTEND;VALUE=DATE:" + compact(shift(h.date, 1)),
-    ]);
+    ];
+    add("holidays", key, title, dt);
+    add("all", "holidays-" + key, title, dt);
   }
   for (const e of events(from, to, ["UTC", "", 0, 0, "UTC"], "global")) {
     if (e.type === "first" || e.type === "third") continue;
     const [feed, title] = skyFeeds[e.type];
-    add(feed, e.type + "-" + e.date, title, ["DTSTART:" + stamp(e.time)]);
+    const key = e.type + "-" + e.date;
+    const dt = ["DTSTART:" + stamp(e.time)];
+    add(feed, key, title, dt);
+    add("all", feed + "-" + key, title, dt);
   }
   return new Map(
     feedIds.map((id) => [

@@ -1,4 +1,5 @@
 export const feeds = {
+  all: ["அனைத்தும் (ஒரே இணைப்பு)", "All events (one URL)"],
   dates: ["தினசரி தமிழ் தேதிகள்", "Daily Tamil dates"],
   months: ["தமிழ் மாதப் பிறப்புகள்", "Tamil month starts"],
   moon: ["முழுநிலா மற்றும் புதுநிலா", "Full and new moons"],

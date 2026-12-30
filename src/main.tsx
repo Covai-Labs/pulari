@@ -1279,35 +1279,57 @@ function App() {
               "Eclipses use global peak times and may not be visible locally.",
             )}
           </p>
-          {feedIds.map((id) => {
-            const link = new URL(
-              "./feeds/" + id + ".ics",
-              publicBase ?? location.href,
-            ).href;
-            const name = feeds[id][ta ? 0 : 1];
+          {(() => {
+            const renderFeed = (id: (typeof feedIds)[number]) => {
+              const link = new URL(
+                "./feeds/" + id + ".ics",
+                publicBase ?? location.href,
+              ).href;
+              const name = feeds[id][ta ? 0 : 1];
+              return (
+                <div
+                  className={id === "all" ? "feed feed-all" : "feed"}
+                  key={id}
+                >
+                  <b>{name}</b>
+                  {id === "all" && (
+                    <small>
+                      {t(
+                        "தினசரி தேதிகள், விடுமுறைகள், முழுநிலா/புதுநிலா, கிரகணங்கள், சம இரவு/கதிர்த்திருப்ப நாட்கள் (இரட்டிப்பு இன்றி).",
+                        "Daily Tamil dates, TN holidays, full & new moons, eclipses, and seasons (no duplicates).",
+                      )}
+                    </small>
+                  )}
+                  {id === "holidays" && (
+                    <small>
+                      {holidayYears.join(", ")} ·{" "}
+                      {t(
+                        "வங்கிகளுக்கு மட்டும் உள்ள நாட்கள் நீங்கலாக",
+                        "Excludes bank-only dates",
+                      )}
+                    </small>
+                  )}
+                  <CopyButton
+                    label={t("இணைப்பை நகலெடு", "Copy URL")}
+                    text={link}
+                    ta={ta}
+                  />
+                  <a href={link} download={isNative ? undefined : id + ".ics"}>
+                    {t("பதிவிறக்கு", "Download")} .ics
+                  </a>
+                </div>
+              );
+            };
             return (
-              <div className="feed" key={id}>
-                <b>{name}</b>
-                {id === "holidays" && (
-                  <small>
-                    {holidayYears.join(", ")} ·{" "}
-                    {t(
-                      "வங்கிகளுக்கு மட்டும் உள்ள நாட்கள் நீங்கலாக",
-                      "Excludes bank-only dates",
-                    )}
-                  </small>
-                )}
-                <CopyButton
-                  label={t("இணைப்பை நகலெடு", "Copy URL")}
-                  text={link}
-                  ta={ta}
-                />
-                <a href={link} download={isNative ? undefined : id + ".ics"}>
-                  {t("பதிவிறக்கு", "Download")} .ics
-                </a>
-              </div>
+              <>
+                {renderFeed("all")}
+                <h4 className="feed-group-title">
+                  {t("தனித் தனி இணைப்புகள்", "Individual feeds")}
+                </h4>
+                {feedIds.filter((id) => id !== "all").map(renderFeed)}
+              </>
             );
-          })}
+          })()}
         </Modal>
       )}
       {panel === "share" && (
