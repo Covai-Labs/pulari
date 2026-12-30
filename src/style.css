@@ -739,10 +739,24 @@ select {
     border-radius: 15px;
   }
 }
+.city-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+}
 .manual {
   font-size: 14px;
   color: var(--blue);
-  margin-bottom: 8px;
+}
+.manual:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.loc-error {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 0 8px;
 }
 form label {
   justify-content: space-between;

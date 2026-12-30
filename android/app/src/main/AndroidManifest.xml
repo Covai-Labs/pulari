@@ -27,6 +27,13 @@
 
     </application>
 
+    <!-- Optional location permissions: requested only when tapping "Use current location" to pick the nearest bundled city offline. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-feature
+        android:name="android.hardware.location.gps"
+        android:required="false" />
+
     <!-- Explicitly omit INTERNET: all calendar data and fonts ship locally. -->
     <uses-permission
         android:name="android.permission.INTERNET"
