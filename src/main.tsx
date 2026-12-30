@@ -195,6 +195,7 @@ function App() {
     | "holidays"
     | "feeds"
     | "print"
+    | "share"
     | "convert"
     | "jump"
     | "year"
@@ -468,7 +469,7 @@ function App() {
         2000,
       );
     } catch {
-      /* Clipboard unavailable. */
+      open("share");
     }
   }
   const convertLabel = t("தேதி மாற்றி", "Convert date");
@@ -1415,6 +1416,19 @@ function App() {
               </div>
             );
           })}
+        </Modal>
+      )}
+      {panel === "share" && (
+        <Modal title={shareLabel} close={close} closeLabel={closeLabel}>
+          <p>{dateText}</p>
+          <textarea
+            aria-label={t("தேர்ந்தெடுத்து நகலெடுக்கவும்", "Select and copy")}
+            readOnly
+            autoFocus
+            rows={2}
+            onFocus={(e) => e.currentTarget.select()}
+            value={dateLink}
+          />
         </Modal>
       )}
       {panel === "convert" && (

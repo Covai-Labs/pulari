@@ -373,7 +373,7 @@ h1 {
   color: #fff;
   cursor: pointer;
 }
-.art-share:hover {
+.art-share:hover:not(:disabled) {
   background: rgba(15, 25, 42, 0.48);
 }
 .details {
