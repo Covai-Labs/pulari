@@ -5,6 +5,7 @@ import { Capacitor } from "@capacitor/core";
 import { useState, useMemo, useEffect, useRef, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  Check,
   Flag,
   Share2,
   ChevronDown,
@@ -194,7 +195,6 @@ function App() {
     | "holidays"
     | "feeds"
     | "print"
-    | "share"
     | "convert"
     | "jump"
     | "year"
@@ -434,6 +434,13 @@ function App() {
         ?.focus();
     });
   };
+  const [shareCopied, setShareCopied] = useState(false);
+  const shareTimerRef = useRef<number | null>(null);
+  useEffect(() => {
+    return () => {
+      if (shareTimerRef.current !== null) clearTimeout(shareTimerRef.current);
+    };
+  }, []);
   const feedLabel = t("நாட்காட்டியில் சேர்", "Subscribe");
   const shareLabel = t("பகிர்", "Share date");
   const dateLink = new URL("?date=" + date, publicBase ?? location.href).href;
@@ -443,6 +450,27 @@ function App() {
     num(tamilDay(date)) +
     " · " +
     fmt(date, { dateStyle: "full" });
+  async function shareDate() {
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: dateText, text: dateText, url: dateLink });
+        return;
+      } catch (err) {
+        if ((err as DOMException)?.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(dateLink);
+      setShareCopied(true);
+      if (shareTimerRef.current !== null) clearTimeout(shareTimerRef.current);
+      shareTimerRef.current = window.setTimeout(
+        () => setShareCopied(false),
+        2000,
+      );
+    } catch {
+      /* Clipboard unavailable. */
+    }
+  }
   const convertLabel = t("தேதி மாற்றி", "Convert date");
   const todayLabel = t("இன்று", "Today");
   const hit = query.trim().toLowerCase();
@@ -730,14 +758,11 @@ function App() {
                 {t("கணக்கீடு", "Method")}
               </button>
             </div>
-            <div className="planning-row">
+            <div className="tools">
               <button onClick={openHolidays}>
                 <Flag />
                 {holidayLabel}
-                <ChevronRight size={16} />
               </button>
-            </div>
-            <div className="tools">
               <button onClick={() => open("convert")}>
                 <CalendarDays />
                 {convertLabel}
@@ -745,10 +770,6 @@ function App() {
               <button onClick={() => open("print")}>
                 <Printer />
                 {t("அச்சிடு", "Print")}
-              </button>
-              <button onClick={() => open("share")}>
-                <Share2 />
-                {shareLabel}
               </button>
               <button onClick={() => open("feeds")}>
                 <Globe2 />
@@ -759,12 +780,31 @@ function App() {
           <aside className="card" aria-live="polite">
             {!narrow && painting}
             <div className={art || !paintings ? "art caption" : "art"}>
-              <b
-                className="season-name"
-                title={t(season.description.ta, season.description.en)}
-              >
-                {t(season.ta, season.en)}
-              </b>
+              <div className="art-top">
+                <b
+                  className="season-name"
+                  title={t(season.description.ta, season.description.en)}
+                >
+                  {t(season.ta, season.en)}
+                </b>
+                <button
+                  type="button"
+                  className="art-share"
+                  onClick={shareDate}
+                  title={
+                    shareCopied
+                      ? t("இணைப்பு நகலெடுக்கப்பட்டது", "Link copied")
+                      : shareLabel
+                  }
+                  aria-label={
+                    shareCopied
+                      ? t("இணைப்பு நகலெடுக்கப்பட்டது", "Link copied")
+                      : shareLabel
+                  }
+                >
+                  {shareCopied ? <Check size={16} /> : <Share2 size={16} />}
+                </button>
+              </div>
               <span>{fmt(date, { weekday: "long" })}</span>
               <h2 aria-label={names[m % 12] + " " + tamilDay(date)}>
                 {sym("௴", "மாதம் (௴)")}
@@ -812,14 +852,40 @@ function App() {
                         <Sunrise />
                         {t("சூரிய உதயம்", "Sunrise")}
                       </span>
-                      <strong>{time(day.rise)}</strong>
+                      <strong
+                        title={
+                          day.rise
+                            ? undefined
+                            : t("இந்நாளில் உதயம் இல்லை", "No sunrise on this date")
+                        }
+                      >
+                        {time(day.rise)}
+                      </strong>
+                      {!day.rise && (
+                        <small className="no-event">
+                          {t("இந்நாளில் இல்லை", "None on this date")}
+                        </small>
+                      )}
                     </div>
                     <div>
                       <span>
                         <Sunset />
                         {t("சூரிய மறைவு", "Sunset")}
                       </span>
-                      <strong>{time(day.set)}</strong>
+                      <strong
+                        title={
+                          day.set
+                            ? undefined
+                            : t("இந்நாளில் மறைவு இல்லை", "No sunset on this date")
+                        }
+                      >
+                        {time(day.set)}
+                      </strong>
+                      {!day.set && (
+                        <small className="no-event">
+                          {t("இந்நாளில் இல்லை", "None on this date")}
+                        </small>
+                      )}
                     </div>
                   </div>
                   <div className="strip">
@@ -849,14 +915,46 @@ function App() {
                         <Moonrise />
                         {t("நிலவு உதயம்", "Moonrise")}
                       </span>
-                      <strong>{time(day.moonrise)}</strong>
+                      <strong
+                        title={
+                          day.moonrise
+                            ? undefined
+                            : t(
+                                "சந்திர நாள் ~24 மணி 50 நிமிடம் என்பதால் இந்நாளில் நிலவு உதயம் இல்லை",
+                                "No moonrise on this local date (a lunar day is ~24h 50m)",
+                              )
+                        }
+                      >
+                        {time(day.moonrise)}
+                      </strong>
+                      {!day.moonrise && (
+                        <small className="no-event">
+                          {t("இந்நாளில் இல்லை", "None on this date")}
+                        </small>
+                      )}
                     </div>
                     <div>
                       <span>
                         <Moonset />
                         {t("நிலவு மறைவு", "Moonset")}
                       </span>
-                      <strong>{time(day.moonset)}</strong>
+                      <strong
+                        title={
+                          day.moonset
+                            ? undefined
+                            : t(
+                                "சந்திர நாள் ~24 மணி 50 நிமிடம் என்பதால் இந்நாளில் நிலவு மறைவு இல்லை",
+                                "No moonset on this local date (a lunar day is ~24h 50m)",
+                              )
+                        }
+                      >
+                        {time(day.moonset)}
+                      </strong>
+                      {!day.moonset && (
+                        <small className="no-event">
+                          {t("இந்நாளில் இல்லை", "None on this date")}
+                        </small>
+                      )}
                     </div>
                   </div>
                 </>
@@ -881,10 +979,19 @@ function App() {
           <div className="events">{list.map(eventCard)}</div>
         </section>
         <footer className="row">
-          <span>
+          <span className="footer-meta">
             {offline && t("இணையமின்றி இயங்கும் · ", "Offline ready · ")}
-            <a href={repo}>AGPL-3.0</a> ·{" "}
-            <a href="https://www.geonames.org/">GeoNames · CC BY</a>
+            <a href={repo} target={isNative ? undefined : "_blank"} rel="noreferrer">
+              {t("மூலக்குறியீடு", "Source")} (GitHub)
+            </a>{" "}
+            ·{" "}
+            <a href={`${repo}/blob/main/LICENSE`} target={isNative ? undefined : "_blank"} rel="noreferrer">
+              AGPL-3.0
+            </a>{" "}
+            ·{" "}
+            <a href="https://www.geonames.org/" target={isNative ? undefined : "_blank"} rel="noreferrer">
+              GeoNames · CC BY
+            </a>
           </span>
           <span className="footer-links">
             {docPages.map((p) => (
@@ -1310,21 +1417,6 @@ function App() {
           })}
         </Modal>
       )}
-      {panel === "share" && (
-        <Modal title={shareLabel} close={close} closeLabel={closeLabel}>
-          <p>{dateText}</p>
-          <CopyButton
-            text={dateLink}
-            ta={ta}
-            label={t("இணைப்பை நகலெடு", "Copy link")}
-          />
-          <CopyButton
-            text={dateText}
-            ta={ta}
-            label={t("தேதியை நகலெடு", "Copy date")}
-          />
-        </Modal>
-      )}
       {panel === "convert" && (
         <Modal title={convertLabel} close={close} closeLabel={closeLabel}>
           <Converter
@@ -1387,7 +1479,11 @@ function App() {
         const doc = docBySlug[docSlug];
         const standaloneUrl = (publicBase ?? "./") + doc.slug + "/";
         return (
-          <Modal title="Docs & Legal" close={close} closeLabel={closeLabel}>
+          <Modal
+            title={t("ஆவணங்கள் & விதிமுறைகள்", "Docs & Legal")}
+            close={close}
+            closeLabel={closeLabel}
+          >
             <div className="doc-tabs" role="group" aria-label="Documentation">
               {docPages.map((p) => (
                 <button
