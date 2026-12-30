@@ -50,7 +50,7 @@ with sync_playwright() as p:
     page.locator('.lang').click()
     page.locator('.num-pref').click()
     page.locator('.pref-action button').click()
-    page.locator('.manual').click()
+    page.get_by_role('button', name='Enter coordinates').click()
     page.locator('[name=place]').fill('Vellalore')
     page.locator('[name=lat]').fill('10.98')
     page.locator('[name=lon]').fill('77.04')

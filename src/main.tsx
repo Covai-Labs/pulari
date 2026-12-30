@@ -212,6 +212,7 @@ function App() {
   const [failed, fail] = useState(false);
   const [locating, setLocating] = useState(false);
   const [locError, setLocError] = useState("");
+  const locRequestRef = useRef(0);
   const [offline, ready] = useState(false);
   const gridRef = useRef<HTMLDivElement>(null);
   const nextHolidayRef = useRef<HTMLButtonElement>(null);
@@ -253,11 +254,14 @@ function App() {
       );
       return;
     }
+    const requestId = ++locRequestRef.current;
     setLocating(true);
     setLocError("");
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
+        if (locRequestRef.current !== requestId) return;
         const list = cities.length ? cities : await loadCities();
+        if (locRequestRef.current !== requestId) return;
         setLocating(false);
         if (!list.length) {
           setLocError(
@@ -268,6 +272,7 @@ function App() {
         choose(nearestCity(pos.coords.latitude, pos.coords.longitude, list));
       },
       (err) => {
+        if (locRequestRef.current !== requestId) return;
         setLocating(false);
         setLocError(
           err.code === err.PERMISSION_DENIED
@@ -288,6 +293,9 @@ function App() {
     if (panel === "city") {
       setLocError("");
       if (!cities.length) void loadCities();
+    } else {
+      locRequestRef.current++;
+      setLocating(false);
     }
   }, [panel]);
   useEffect(() => {
@@ -318,6 +326,8 @@ function App() {
     return () => mq.removeEventListener("change", syncMeta);
   }, [theme]);
   function choose(c: City) {
+    locRequestRef.current++;
+    setLocating(false);
     setCity(c);
     save("city", c);
     close();
