@@ -611,14 +611,12 @@ select {
     vertical-align: middle;
     margin-right: 2px;
   }
-  nav button:first-child svg:last-child,
-  .lang svg,
-  nav button:last-child {
+  .lang svg {
     display: none;
   }
   .lang {
-    border-right: 0;
-    padding: 5px 3px 5px 9px;
+    border-right: 1px solid var(--line);
+    padding: 5px 10px 5px 9px;
   }
   .toolbar {
     padding: 14px 12px;
@@ -870,7 +868,7 @@ dialog .pref-row.pref-action button {
   color: var(--muted);
   background: transparent;
 }
-.doc-tabs button[aria-selected="true"] {
+.doc-tabs button[aria-pressed="true"] {
   color: var(--ink);
   background: var(--accent-soft);
 }
@@ -1196,6 +1194,22 @@ button.primary:hover:not(:disabled) {
   font-weight: 650;
   color: var(--season);
   padding: 10px 14px 0;
+}
+:root[data-theme="dark"] .art.caption {
+  background: color-mix(in srgb, var(--season) 20%, var(--surface));
+  color: color-mix(in srgb, var(--season) 45%, #eef3fb);
+}
+:root[data-theme="dark"] .season-line {
+  color: color-mix(in srgb, var(--season) 45%, #eef3fb);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .art.caption {
+    background: color-mix(in srgb, var(--season) 20%, var(--surface));
+    color: color-mix(in srgb, var(--season) 45%, #eef3fb);
+  }
+  :root:not([data-theme="light"]) .season-line {
+    color: color-mix(in srgb, var(--season) 45%, #eef3fb);
+  }
 }
 @media (max-width: 855px) {
   .month-painting {

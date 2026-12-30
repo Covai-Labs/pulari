@@ -29,7 +29,7 @@ function renderPage(page: DocPage): string {
         ? `<ul class="links">\n        ${s.links
             .map(
               (l) =>
-                `<li><a href="${esc(l.href)}">${esc(l.label)}</a>${l.note ? ` <span>— ${esc(l.note)}</span>` : ""}</li>`,
+                `<li><a href="${esc(l.href.startsWith("./") ? "." + l.href : l.href)}">${esc(l.label)}</a>${l.note ? ` <span>— ${esc(l.note)}</span>` : ""}</li>`,
             )
             .join("\n        ")}\n      </ul>`
         : "";

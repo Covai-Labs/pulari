@@ -1302,13 +1302,12 @@ function App() {
         const standaloneUrl = (publicBase ?? "./") + doc.slug + "/";
         return (
           <Modal title="Docs & Legal" close={close} closeLabel={closeLabel}>
-            <div className="doc-tabs" role="tablist" aria-label="Documentation">
+            <div className="doc-tabs" role="group" aria-label="Documentation">
               {docPages.map((p) => (
                 <button
                   key={p.slug}
                   type="button"
-                  role="tab"
-                  aria-selected={p.slug === docSlug}
+                  aria-pressed={p.slug === docSlug}
                   onClick={() => setDocSlug(p.slug)}
                 >
                   {p.navLabel}

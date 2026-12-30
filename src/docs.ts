@@ -213,7 +213,7 @@ export const docPages: DocPage[] = [
           },
           {
             label: "Bundled third-party licenses",
-            href: `${site}/licenses.txt`,
+            href: "./licenses.txt",
           },
         ],
       },
