@@ -14,6 +14,7 @@
   --border: #dadfe5;
   --muted: #586982;
   --blue: #193455;
+  --blue-hover: #29466f;
   --blue-contrast: #ffffff;
   --sun-ink: #b34d37;
   --accent-soft: #eef3fa;
@@ -38,6 +39,7 @@
   --border: #35445a;
   --muted: #9eb0c7;
   --blue: #8cb7ef;
+  --blue-hover: #a6c8f5;
   --blue-contrast: #0f1826;
   --sun-ink: #f08f76;
   --accent-soft: #22324a;
@@ -60,6 +62,7 @@
     --border: #35445a;
     --muted: #9eb0c7;
     --blue: #8cb7ef;
+    --blue-hover: #a6c8f5;
     --blue-contrast: #0f1826;
     --sun-ink: #f08f76;
     --accent-soft: #22324a;
@@ -738,7 +741,7 @@ select {
 }
 .manual {
   font-size: 14px;
-  color: #325595;
+  color: var(--blue);
   margin-bottom: 8px;
 }
 form label {
@@ -757,7 +760,7 @@ form button {
   padding: 10px 20px;
 }
 form button:hover:not(:disabled) {
-  background: #29466f;
+  background: var(--blue-hover);
 }
 .sym {
   font-family: "Noto Sans Tamil Variable", sans-serif;
@@ -1073,7 +1076,7 @@ button.primary {
   margin-top: 16px;
 }
 button.primary:hover:not(:disabled) {
-  background: #30557f;
+  background: var(--blue-hover);
 }
 .copy {
   margin-block: 10px;

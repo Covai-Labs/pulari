@@ -37,13 +37,20 @@ self.addEventListener("fetch", (e) => {
       const cache = await caches.open(current);
       let target = e.request;
       if (e.request.mode === "navigate") {
-        const rel = e.request.url
-          .slice(self.registration.scope.length)
-          .split(/[?#]/)[0]
-          .replace(/\/$/, "");
-        target = /^(methods|datasets|privacy|terms)(\/index\.html)?$/.test(rel)
-          ? rel.replace(/\/index\.html$/, "") + "/index.html"
-          : "index.html";
+        const url = new URL(e.request.url);
+        const rel = url.pathname.slice(new URL(self.registration.scope).pathname.length);
+        const slug = rel.replace(/\/$/, "");
+        if (/^(methods|datasets|privacy|terms)$/.test(slug)) {
+          if (!rel.endsWith("/")) {
+            url.pathname += "/";
+            return Response.redirect(url.href, 301);
+          }
+          target = slug + "/index.html";
+        } else if (/^(methods|datasets|privacy|terms)\/index\.html$/.test(rel)) {
+          target = rel;
+        } else {
+          target = "index.html";
+        }
       }
       return (
         (await cache.match(
